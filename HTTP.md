@@ -18,9 +18,16 @@ Clients must negotiate support before exposing them.
 | `HEAD /transfer/:uuid`       | Check the deadline without renewing it. A 404 alone cannot establish why a resource is missing.     |
 | `DELETE /upload/:uuid/:slug` | Authorized removal of an original and its previews                                                  |
 
-Secure operations use the `/secure` prefix and a client-encrypted manifest. A file has its own fixed
-deadline. Authenticated sender activity may extend transfer access without extending previous files.
-The upload grant stays in the creating client. Reuse these rules for ordinary transfers.
+Secure operations use the `/secure` prefix. A file has its own fixed deadline. Authenticated
+sender activity may extend transfer access without extending earlier files. The
+[SQLite migration](handoffs/sqlite-wal.md) keeps these routes and response bodies unchanged.
+Keep the upload grant in the creating client for ordinary shares. Never expose database paths,
+engine versions or schema settings through the API.
+
+The client supplies a complete JSON object to `PUT /secure/manifest/:uuid`. Keep `201` on first
+publication, `204` on an identical retry and `409` on a conflicting valid retry. A file can arrive
+first. `GET /secure/manifest/:uuid` returns `404` until publication and `200` with the object
+while available. See the [manifest contract](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md#preserve-the-http-contract).
 
 ## Proposed compatibility and state
 
@@ -92,10 +99,6 @@ destination and limits before sending.
   and supply a way to report abusive requests. Return generic errors without disclosing other submissions.
 
 ## Receipts and burn
-
-[SQLite WAL](handoffs/sqlite-wal.md) is the proposed durable store for these operations.
-Require [DB recovery](TESTING.md#sqlite-wal-recovery) before enabling either policy.
-Database paths, settings and schema versions stay private to the API.
 
 Both options default off. Bind a policy to the transfer before the first upload through an atomic
 policy-aware create operation, proposed `POST /transfers` with mode and policy. This operation is

@@ -83,9 +83,9 @@ See the [Chrome design](https://github.com/ricardosaracino/snap-copy-chrome/blob
 
 ## SQLite WAL
 
-Use one embedded database for opt-in delivery metadata, keeping originals and previews in the
-existing storage system. Make consumption durable before confirming a burn. The first storage
-milestone does not change the normal share flow.
+Consolidate `access.json`, fixed file deadlines and `manifest.json` in SQLite. Keep the manifest
+as one validated JSON value on the Secure transfer row. Files and previews stay on disk. Preserve
+current sharing links, expiry, renewal and client encryption.
 
 [Full handoff](handoffs/sqlite-wal.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Ops](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 

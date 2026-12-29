@@ -25,7 +25,7 @@ a two-page scan. Use a controllable clock and a proxy that can reject upgrades o
 | AS  | Share one, several and repeated content URIs. Revoke one grant and rotate during review.                                | Keep valid items once. Show the failure, preserve review and never upload automatically.                                                        |
 | SL  | Scan two pages, retake the first, reorder, export, cancel an attempt and simulate low disk space.                       | The reviewed PDF opens in the intended order. Failed exports send nothing and working files are cleaned up.                                     |
 | CH  | Send a selected paragraph and a link. Reject host permission for an image, restart the worker and close the review.     | Only approved content leaves the extension. No background retry, duplicate send or broad permission request.                                    |
-| DB  | Perform the [SQLite WAL recovery exercise](#sqlite-wal-recovery) on a staging host.                                     | Upgrades preserve state and consumed revisions remain inaccessible after restart.                                                               |
+| DB  | Run the [SQLite WAL recovery exercise](#sqlite-wal-recovery).                                                           | Access, expiry, Secure Copy and storage accounting survive migration and restart.                                                               |
 | TR  | Run a confirmed file save, browser-only download, cancelled write and duplicate acknowledgement.                        | A single client report appears only for the saved revision. No name, identity or other recipient activity leaks.                                |
 | BA  | Race two claims, abort midstream, expire a lease, replace a file and restart during cleanup.                            | Only the confirmed revision becomes unavailable. A stale receipt cannot remove a replacement. Direct and legacy reads enforce the policy.       |
 | PL  | Pair, reject a third participant, send both ways, interrupt and reconnect, disconnect one member.                       | Each writer controls its own batches. Ended pairing cannot accept new offers. Past files retain their original deadlines.                       |
@@ -33,23 +33,25 @@ a two-page scan. Use a controllable clock and a proxy that can reject upgrades o
 
 ## SQLite WAL recovery
 
-**DB · API and Ops.** Run against disposable storage on one host. Use synthetic records for
-the storage milestone, then repeat with real client flows for receipts and burn. Exercise both
-Standard and Secure modes. Preserve a baseline transfer created before database initialization.
+**DB · API and Ops.** Run against isolated local storage and a disposable database. Create
+Standard and Secure transfers with the same UUID before migration. Include a pending manifest,
+a published manifest, two files with different deadlines and populated and empty Reverse Copy
+sessions. Use the existing client and preserve original keys privately for the exercise.
 
-| Check         | Test action                                                                                  | Pass condition                                                                                                                                                                                                              |
-| ------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bootstrap     | Start fresh, rerun migrations, interrupt an upgrade and try a missing or future database     | First install is explicit. Startup either restores a compatible schema or blocks access safely.                                                                                                                             |
-| Concurrency   | Race two independent claims, hold a write lock, cancel a stream and expire a lease           | One burn claimant wins. Waits are bounded. An incomplete save never consumes a revision.                                                                                                                                    |
-| Recovery      | Stop before confirmation commit, then separately after commit before reply and before unlink | No false success before commit. After commit, replay returns the same response, exactly one receipt exists and a burned original and its previews stay unavailable. A receipt alone leaves the file available until expiry. |
-| Replacement   | Upload a different file of equal size under the same name and retry an older acknowledgement | The replacement survives stale acknowledgements and deferred deletion.                                                                                                                                                      |
-| Capacity      | Simulate disk full, denied permissions and delayed checkpoints                               | No successful acknowledgement of an uncommitted result. Failed disposal stays charged and recoverable.                                                                                                                      |
-| Rollback      | Rehearse an isolated restore from before a confirmed burn                                    | Prevent stale protected reads. A compatible recovery path preserves all known revocations.                                                                                                                                  |
-| Compatibility | Restart with an ordinary transfer and a populated Reverse Copy transfer                      | Original deadlines persist. Existing files remain readable while Reverse Copy writes end. No private settings appear in public responses.                                                                                   |
+| Check        | Action                                                                                                                                           | Pass condition                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import       | Interrupt migration, rerun it, then try a missing database and a newer schema.                                                                   | No duplicate charges or reset deadlines. Unknown or missing state cannot silently initialize.                                                                  |
+| Access       | Exercise the existing tokens in each mode, anonymous reads, a wrong token and a status check.                                                    | Modes stay isolated. Only eligible successful requests renew. After expiry old credentials cannot reopen access.                                               |
+| File expiry  | Renew a transfer, restart and change retention. Test on each side of the original file deadline.                                                 | Existing deadlines stay fixed. Lists, previews and new downloads exclude expired files before cleanup.                                                         |
+| Manifest     | Read the imported JSON and unlock the original with the current client. Publish a late manifest and retry with reordered and conflicting values. | Preserve plaintext results on the client, one compact value and one charge. Observe `404` before publication, `201`, `204`, `409` and a successful `200` read. |
+| Validation   | Import malformed data. Attempt invalid, oversized and unauthorized writes. Test file and manifest uploads in both orders.                        | No damaged value is overwritten. Failed publication keeps its reservation. No Standard transfer has a manifest.                                                |
+| Cleanup      | Race same-name replacement with expiry, simulate unlink failure, restart and retry.                                                              | Only the intended bytes are retired. Failed removals stay charged. One file expiring leaves the manifest available to the others.                              |
+| Reverse Copy | Restart during a session and try the old write token and ticket.                                                                                 | Writes stay closed, unused tickets fail, populated transfers remain readable and empty transfers are reclaimed.                                                |
+| Recovery     | Rehearse rollback before reopening, then simulate failure after a successful upload or deletion.                                                 | Recover matching files and metadata. No deleted access returns and no current uploads disappear.                                                               |
 
-Record the build, SQLite runtime, schema version, observed outcomes and cleanup result without
-tokens or filenames. Complete the [Ops checklist](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
-before enabling policies.
+Record aggregate counts, schema and engine versions, disk headroom, recovery timing and outcomes.
+Use the [Ops checklist](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#secure-manifest-checks).
+Exclude identifiers, grants, keys, filenames and manifest bodies from reports.
 
 ## Release gates
 

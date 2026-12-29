@@ -8,10 +8,11 @@ This is a proposed deployment checklist. No production configuration is changed 
 
 Follow the [Ops handoff](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 and [API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md)
-for the [storage milestone](ROADMAP.md#sqlite-wal). Keep the private database beside the upload
-roots and outside their cleanup scopes. Record the engine and schema versions, capacity headroom,
-restart results and the outcome of a restore rehearsal. SQLite needs no separate proxy or listener.
-The upgrade steps below apply to WebSockets.
+for the [storage milestone](ROADMAP.md#sqlite-wal). Keep the database outside both upload
+roots. Stop writes during import. Verify sender access, individual expiry, Secure Copy unlock,
+Reverse Copy restart behaviour and used and reserved capacity on a staging host. Rehearse
+recovery with matching file and database snapshots. SQLite requires no proxy changes.
+The remaining upgrade steps apply to WebSockets.
 
 ## Before enabling clients
 
@@ -49,9 +50,9 @@ API errors and upload latency with the baseline. Use generated files and discard
 
 ## Rollback
 
-Check schema compatibility before reverting the API. A database snapshot may predate a burn.
-Keep protected reads blocked if the recovered state cannot account for later revocations. Follow
-the [storage rollback criteria](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#5-rollback-criteria).
+Before reverting the API, check schema compatibility and whether the service has accepted
+writes since migration. Recover the matching file and metadata state together. Follow the
+[storage rollback criteria](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#5-rollback-criteria).
 
 Disable new invitations, pairs, requests and policy creation. Let active HTTP work drain. Keep
 authorization, revocation and burn enforcement online for existing resources. Disable event discovery

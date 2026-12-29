@@ -1,65 +1,63 @@
-# SQLite WAL for temporary transfer metadata
+# SQLite WAL for existing transfers
 
-[Handoffs](README.md) · [Roadmap](../ROADMAP.md#sqlite-wal) · [API implementation](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Ops rollout](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
+[Handoffs](README.md) · [Roadmap](../ROADMAP.md#sqlite-wal) · [API migration](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Manifest handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) · [Ops rollout](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 
-**Decision proposed for the single-droplet deployment.** Introduce embedded SQLite with
-write-ahead logging (WAL) before [transfer receipts](transfer-receipts.md) and
-[burn after download](burn-after-download.md). No additional public endpoint, database service
-or client dependency is needed for the storage change itself.
+**Decision for Standard, Secure and Reverse Copy** — consolidate access, file deadlines and
+Secure manifests in a single local SQLite database with write-ahead logging. Keep existing
+links, write tokens, client encryption, limits, HTTP responses and WebSocket behaviour intact.
+This is a storage plan. The deployed API still uses filesystem metadata.
 
-## Why this comes first
+The [eight-phase roadmap](../ROADMAP.md#sqlite-wal) covers the API and Ops work.
+The Web, Android and Windows clients continue using their current contracts.
+See the [API schema](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md#database-schema)
+for the column definitions, constraints and indexes.
 
-Consider a phone that saves a file and confirms it, followed by a server crash before the
-original is removed. The next startup must remember that the file was consumed. A WebSocket
-notification cannot supply that proof. The API must store the receipt, consumed state and
-pending deletion together before acknowledging success.
+## Where the data lives
 
-SQLite gives the single API process a local transactional store. WAL permits reads during
-a write, with one writer at a time. Keep transactions short and outside network streaming.
-Revisit this decision before introducing multiple API hosts or shared network storage.
+| Today                                               | After migration                                          | Behaviour to preserve                                                                                         |
+| --------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Transfer folder and `access.json`                   | `transfers` row unique by mode and UUID                  | Validate the existing token digest, preserve the access deadline and retain the optional Reverse Copy marker. |
+| `manifest.json` in a Secure folder                  | One nullable `transfers.manifest_json` field             | The client creates and unlocks the manifest. The API validates, stores and returns the complete object.       |
+| Original modification time and measured file sizes  | `files` rows linked to the transfer, with indexed expiry | Each upload has its own publication time, fixed deadline, size and preview accounting.                        |
+| Original, preview and staging bytes                 | Existing Standard and Secure storage roots               | Preserve file contents, path checks and encryption.                                                           |
+| Active receive sessions, unused tickets and sockets | API memory                                               | A restart ends writes for existing receive sessions. Published files retain their read deadlines.             |
 
-## Ownership
+One API process owns the database on local storage. Keep transactions short. Reconcile disk
+operations with committed metadata on startup. Track SQLite and WAL disk usage separately
+from the application's existing transfer limits.
 
-| Location                    | Responsibility                                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Existing upload directories | Original bytes, previews, staging, current sender access records and Secure manifests                                |
-| Private SQLite file         | Opted-in transfer policies, immutable file revisions, claims, confirmations, idempotent results and pending disposal |
-| API memory                  | Live sockets, unused tickets, short-lived session state and the existing shared resource counters                    |
-| Ops                         | Directory ownership, capacity, deployment checks, incident response and rollback rehearsal                           |
+## Secure manifest
 
-Continue to honour the current per-file deadlines. No session change or retry extends a consumed
-file's availability. Keep payloads, raw grants, passphrases and plaintext filenames out of SQLite.
-Expire receipts with sender access. Retain only the minimum cleanup guard while inaccessible
-bytes await removal. Do not add permanent activity history or routine long-term database backups.
+The UI sends the full v2 JSON to `PUT /secure/manifest/:uuid`. Store the validated, compact
+object in one field on the same row as transfer access. A Secure transfer may contain files
+before this field is populated. Standard transfers always leave it null. The API has no need
+to query the encryption fields individually or decrypt the file.
 
-## Durable sequence
+`GET /secure/manifest/:uuid` still returns the same JSON object. One accepted publication
+uses the reserved space once. An identical retry succeeds without another charge and a
+different valid manifest cannot replace it. File replacement and individual file expiry leave
+the manifest intact. It is removed with the transfer. Follow the
+[API manifest handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) for validation, retries,
+failure handling and the client compatibility checks.
 
-1. **Publish.** Assign an immutable identity to each protected file revision. Reconcile incomplete
-   publication on restart. Ordinary transfer discovery must never bypass policy.
-2. **Claim.** Give at most one eligible recipient an active burn lease for that revision. Expired
-   and cancelled claims can be retried until the file expires.
-3. **Confirm.** Verify the stream and the recipient's save acknowledgement as specified in the
-   [delivery contract](../HTTP.md#receipts-and-burn). Commit the receipt and response together.
-   For burn, mark the revision consumed and schedule disposal in that same transaction.
-4. **Enforce.** Deny further access to consumed originals and previews immediately. Publish a
-   change only after commit. Retry filesystem cleanup separately, including after a crash.
-5. **Recover.** Return the stored result on a duplicate confirmation. Never apply an old
-   confirmation to a replacement file. If state is missing or ambiguous, block protected reads.
+## Two independent deadlines
 
-## Delivery boundary
+For example, with 60-minute retention, a file published at 10:00 expires at 11:00. A second
+upload at 10:20 can renew transfer access until 11:20. The first file still expires at 11:00.
+Use the earlier of the access and file deadlines when authorizing a new read. A sender renewal
+does not change existing file deadlines or extend the separate Reverse Copy write window.
 
-The first milestone provisions storage, migrations, recovery and tests with policies disabled.
-A later client release enables receipts for destinations that can confirm saving. Burn then
-requires exclusive claims and all read paths to enforce the committed result. A browser launching
-a download alone cannot authorize deletion. A client report cannot prove that a person opened
-the file or retained just one copy.
+Use the indexed deadlines to select due records for the existing minute sweep. Block expired
+reads immediately. Remove originals and previews under the transfer lock and retain failed
+deletions for retry. Recheck file identity so cleanup cannot remove a same-name replacement.
 
-The existing Reverse Copy flow, WebSocket transport and ordinary file handling remain independent.
-Evaluate durable pairing and Snap Request records separately when their retention rules are known.
-No replacement of `access.json`, new production database or deployment is part of this handoff.
+## Migration and release checks
 
-## Acceptance
+Import existing records offline with their original deadlines, access digests, pending or
+published manifests and capacity charges. Verify the imported data before retiring both JSON
+files. After cutover use SQLite as the only authority for metadata. Stop on missing or corrupt
+state. Never re-enable access using an old sidecar or a filesystem scan.
 
-Run [DB recovery](../TESTING.md#sqlite-wal-recovery) on the candidate API and a staging droplet.
-Require repeatable migrations, bounded lock handling, safe restart and rollback, correct file
-expiry and no regression in either transfer mode. Keep receipts and burn gated on their own tests.
+Require the [DB recovery exercise](../TESTING.md#sqlite-wal-recovery) on staging and a
+coordinated rollback rehearsal. No client update, new HTTP operation or separate database
+service is part of this change.

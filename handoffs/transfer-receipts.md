@@ -4,9 +4,9 @@
 
 **Proposed owners** — API, Web, Android, Windows and Chrome
 
-Requires [storage recovery checks](../TESTING.md#sqlite-wal-recovery), revision-bound delivery claims and private sender status.
+Requires revision-bound delivery claims and private sender status.
 
-Related work — [SQLite WAL](sqlite-wal.md) · [Shared WebSockets](websockets.md)
+Related work — [Shared WebSockets](websockets.md)
 
 ## Behaviour
 

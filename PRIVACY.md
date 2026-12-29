@@ -33,11 +33,12 @@ Revoke consumed grants, clear local keys when locked, expire receipts with the t
 temporary files after use. Cleanup can follow access revocation. Local copies and browser history
 are under the recipient's control.
 
-For [SQLite WAL](handoffs/sqlite-wal.md), keep only the temporary delivery records needed for
-opted-in transfers. Store no raw grants, keys, file bytes or plaintext filenames. Keep a minimal
-record of pending removal until cleanup succeeds. Restrict database files, sidecars and any
-recovery copies to authorized operators and the service. Expire migration backups promptly and
-prevent restores from making consumed files available again.
+The [SQLite WAL plan](handoffs/sqlite-wal.md) stores access digests, expiry, file references,
+sizes and the validated Secure manifest, including its wrapped transfer key. Standard slugs
+can reveal filenames. Keep raw tokens, passphrases and unwrapped keys out of storage. Restrict
+the database, WAL, shared memory and migration copies to the service and authorized operators.
+Never log manifest values or filenames. Remove the manifest with its transfer, restrict temporary
+backup retention and prevent restored copies from reopening expired or deleted transfers.
 
 Before enabling a feature, document new fields, hosting, access, retention, deletion, permission
 prompts and any third-party processing in each affected product's privacy notice. Keep draft claims

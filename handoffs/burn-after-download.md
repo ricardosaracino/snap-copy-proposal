@@ -4,9 +4,9 @@
 
 **Proposed owners** — API, Web, Android, Windows and Chrome
 
-Depends on [storage recovery checks](../TESTING.md#sqlite-wal-recovery), the receipt contract and server-enforced exclusive claims.
+Depends on the receipt contract and server-enforced exclusive claims.
 
-Related work — [SQLite WAL](sqlite-wal.md) · [Transfer receipts](transfer-receipts.md)
+Related work — [Transfer receipts](transfer-receipts.md)
 
 ## Behaviour
 

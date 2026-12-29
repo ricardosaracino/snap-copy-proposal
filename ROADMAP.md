@@ -9,7 +9,7 @@ hidden on clients until the required server capabilities and client checks pass.
 
 The [v2.1.0 API](https://github.com/ricardosaracino/snap-copy-api/blob/main/README.md#reverse-copy)
 already supports Reverse Copy with a shared write token and live events. The separate approval
-flow below is proposed. Existing Reverse Copy and ordinary transfers can run without SQLite.
+flow below is proposed. The [storage migration](#sqlite-wal) preserves the current v2 behaviour.
 
 **Demonstrate Reverse Copy and live gallery in two browsers.** On a PC, open Receive. Scan with
 a phone camera, review two files and send. Download the first while the second is still uploading.
@@ -34,20 +34,25 @@ and keep the first file's saved state wherever the client can verify it.
 
 ## SQLite WAL
 
-**Storage milestone · API and Ops · required before receipts and burn.** This work can start
-alongside the browser flow. See the [shared brief](handoffs/sqlite-wal.md),
-[API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md)
-and [Ops handoff](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md).
+**Storage migration for the existing v2 API.** Standard, Secure and Reverse Copy keep their
+current client behaviour. This work can proceed independently of client releases.
 
-| Order | Owner       | Deliverable                                                                                               | Evidence to proceed                                                                                                                  |
-| ----- | ----------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| DB1   | API         | One local SQLite provider, validated path, WAL, versioned schema and explicit first install               | Repeated starts preserve data. An interrupted migration, missing database or incompatible schema cannot silently create empty state. |
-| DB2   | API         | Immutable revisions, exclusive claims, idempotent results and recoverable disposal                        | Two claimants produce one winner. A crash between consumption and deletion never restores access.                                    |
-| DB3   | Ops and API | Provision a staging volume, verify the packaged engine, monitor capacity and rehearse compatible rollback | [DB recovery](TESTING.md#sqlite-wal-recovery) passes in both modes. Existing links, deadlines and Reverse Copy still work.           |
+[Shared decision](handoffs/sqlite-wal.md) · [API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Secure manifest](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) · [Ops handoff](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 
-Keep policy creation disabled for DB1 through DB3. Test the persistence layer with synthetic
-records first. Then verify the complete client flow for receipts before introducing burn. Evaluate
-pairing and request storage in their own milestones. No release date or schema migration is implied.
+| Phase | Owner       | Deliverable                                                                                                                                                         | Evidence to proceed                                                                                           |
+| ----- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| DB1   | API         | Shared SQLite provider, WAL configuration and [versioned schema](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md#database-schema) | Reopening preserves data. Missing databases and incompatible schemas block startup.                           |
+| DB2   | API         | Transfer persistence and removal of `access.json`                                                                                                                   | Existing tokens, access renewal and Reverse Copy permissions work in both modes.                              |
+| DB3   | API         | Replace `manifest.json` with one nullable `transfers.manifest_json` field                                                                                           | Existing clients unlock transfers. Late publication and retries charge storage once.                          |
+| DB4   | API         | File metadata and per-file expiration                                                                                                                               | Renewing access leaves file deadlines unchanged. Same-name replacements get new deadlines.                    |
+| DB5   | API         | Database-driven cleanup and storage accounting                                                                                                                      | Expired files immediately disappear from listings. Failed removals remain charged until retry succeeds.       |
+| DB6   | API         | Restart recovery and filesystem reconciliation                                                                                                                      | Recovery preserves valid files, handles interrupted operations and closes Reverse Copy writes.                |
+| DB7   | Ops         | Database provisioning, monitoring and recovery procedures                                                                                                           | Staging verifies private storage, disk headroom, WAL health and a coordinated rollback.                       |
+| DB8   | API and Ops | Offline migration, integration tests and deployment verification                                                                                                    | [DB recovery](TESTING.md#sqlite-wal-recovery) passes with existing links, limits, deletion and expiry intact. |
+
+Complete all eight phases before enabling the SQLite-backed build in production. Import and
+verify existing metadata before retiring either JSON file. Preserve an isolated, coordinated
+rollback copy. Once the service accepts writes, prohibit fallback to stale JSON files.
 
 ## After the browser flow
 
@@ -56,10 +61,10 @@ pairing and request storage in their own milestones. No release date or schema m
    target. Release native Secure support per direction after cross-client fixture tests.
 2. **Snap Lens.** Build on Android sending. Verify local editing, PDF creation, cancellation and cleanup.
    Windows and Web receive the resulting ordinary file.
-3. **Transfer receipts.** After [DB1–DB3](#sqlite-wal), add per-file confirmation on clients that can
+3. **Transfer receipts.** Add per-file confirmation on clients that can
    verify a save. Bind each receipt to a file revision. Check that a browser that can only start a
    download never reports a confirmed save.
-4. **Burn after download.** Require [SQLite recovery](#sqlite-wal), verified receipts and exclusive claims.
+4. **Burn after download.** Require verified receipts and exclusive claims.
    Block access to consumed files immediately and retry failed cleanup. Explain how to use a supported
    client when the current one cannot confirm a save.
 5. **Snap Copy Live.** Reuse invitation validation and event transport for temporary, approved,
