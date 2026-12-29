@@ -83,9 +83,9 @@ See the [Chrome design](https://github.com/ricardosaracino/snap-copy-chrome/blob
 
 ## SQLite WAL
 
-Consolidate `access.json`, fixed file deadlines and `manifest.json` in SQLite. Keep the manifest
-as one validated JSON value on the Secure transfer row. Files and previews stay on disk. Preserve
-current sharing links, expiry, renewal and client encryption.
+Store transfer access, file deadlines, filenames and Secure manifests in SQLite. Use a unique
+[file UUID](handoffs/sqlite-wal.md#file-uuids) for requests and on-disk paths. Keep the current
+transfer links, same-name replacement rules and client-side encryption.
 
 [Full handoff](handoffs/sqlite-wal.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Ops](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 

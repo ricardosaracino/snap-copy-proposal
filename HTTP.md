@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Events](WEBSOCKETS.md) · [Privacy](PRIVACY.md) · [Tests](TESTING.md)
 
-All paths below are relative to the public `/api/v2` prefix. The API team owns final request schemas
+Current routes are relative to `/api/v2`. Proposed UUID routes omit the version prefix. The API team owns final request schemas
 in [OpenAPI](https://github.com/ricardosaracino/snap-copy-api/blob/main/openapi.yaml). The operations under **Proposed** are design targets.
 Clients must negotiate support before exposing them.
 
@@ -14,13 +14,13 @@ Clients must negotiate support before exposing them.
 | `PUT /transfer/:uuid`        | Client selects a fresh UUID. An empty request returns a sender grant once. A collision returns 409. |
 | `POST /upload/:uuid`         | Authorized multipart upload. A repeated stored name replaces its previous contents.                 |
 | `GET /download/:uuid`        | Return the available files. A live transfer may have zero files.                                    |
-| `GET /download/:uuid/:slug`  | Stream one original. A slug identifies a name and may be reused.                                    |
+| `GET /download/:uuid/:slug`  | Current v2 file read by encoded Standard name or encrypted Secure name.                             |
 | `HEAD /transfer/:uuid`       | Check the deadline without renewing it. A 404 alone cannot establish why a resource is missing.     |
 | `DELETE /upload/:uuid/:slug` | Authorized removal of an original and its previews                                                  |
 
 Secure operations use the `/secure` prefix. A file has its own fixed deadline. Authenticated
 sender activity may extend transfer access without extending earlier files. The
-[SQLite migration](handoffs/sqlite-wal.md) keeps these routes and response bodies unchanged.
+[SQLite migration](handoffs/sqlite-wal.md) changes the file identifier in the proposed contract below.
 Keep the upload grant in the creating client for ordinary shares. Never expose database paths,
 engine versions or schema settings through the API.
 
@@ -28,6 +28,63 @@ The client supplies a complete JSON object to `PUT /secure/manifest/:uuid`. Keep
 publication, `204` on an identical retry and `409` on a conflicting valid retry. A file can arrive
 first. `GET /secure/manifest/:uuid` returns `404` until publication and `200` with the object
 while available. See the [manifest contract](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md#preserve-the-http-contract).
+
+## File UUIDs
+
+**Proposed replacement for the v2 file contract.** Use `uuid` in each file object and
+`:fileUuid` in the route. Keep `:transferUuid` as the existing transfer UUID. Remove `slug`
+from the new API. Uploads still use the existing multipart names. Transfer creation, manifest
+publication, authentication, sharing links and live notifications keep their current meaning.
+
+| Operation       | Standard route                                 |
+| --------------- | ---------------------------------------------- |
+| Upload          | `POST /upload/:transferUuid`                   |
+| List            | `GET /download/:transferUuid`                  |
+| Download        | `GET /download/:transferUuid/:fileUuid`        |
+| Preview         | `GET /thumbnail/:transferUuid/:fileUuid`       |
+| Large preview   | `GET /thumbnail/large/:transferUuid/:fileUuid` |
+| Delete one file | `DELETE /upload/:transferUuid/:fileUuid`       |
+
+Use the same routes under `/secure` except for large previews, which remain unsupported.
+The upload response and the corresponding item in `files` have the same shape. For example,
+a Standard document without previews returns the following object.
+
+```json
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "filename": "report.pdf",
+  "size": 1048576,
+  "expiresAt": "2026-12-29T15:00:00.000Z",
+  "thumbnailUrl": null,
+  "thumbnailLargeUrl": null
+}
+```
+
+Generate preview URLs with both UUIDs. Resolve the file under the requested mode and transfer.
+Reject malformed UUIDs with `400`. Return `404` for missing, expired, superseded or unrelated
+files. Preserve existing write-token checks. A replacement gets a new UUID. Never resolve
+a failed UUID lookup by filename.
+
+### Client transition
+
+Changing the identifier affects current clients. Use an explicit API version boundary during
+rollout. Keep the old v2 file routes isolated while supported clients still depend on them.
+A temporary adapter can derive v2 identifiers from the exact stored Standard or encrypted
+Secure name. Existing v2 name-based URLs keep their replacement semantics. The UUID routes
+never redirect a stale UUID to a newer upload. No legacy identifier column is required. Never guess a contract from a path
+segment's shape. Retire the adapter only after migration and compatibility checks.
+
+- **Web** — use `uuid` for row identity, previews, downloads and deletes. Compare the returned
+  Secure `filename` with the encrypted multipart name. Supply that name to the existing
+  decryption code for filenames, originals and previews.
+- **Android** — use `uuid` in file requests. Preserve `filename` separately when decrypting
+  Secure names, originals and thumbnails. Retain duplicate-identifier validation.
+- **Windows** — match upload responses with listing entries by `uuid`. Validate the encrypted
+  filename against the submitted name independently of the file identifier.
+
+Keep the encrypted file format and the transfer manifest unchanged. Update OpenAPI and
+client fixtures at implementation time. Test both contracts against the same storage before
+switching clients. See the [staging exercise](TESTING.md#sqlite-wal-recovery).
 
 ## Proposed compatibility and state
 
@@ -38,7 +95,7 @@ and `burnV1`. Enforce policy on the server even when older clients know nothing 
 
 For new clients define an authorized `GET /snapshots/:kind/:id` with `mode` explicit for transfers.
 Return a revision, lifecycle state, server time, deadline and only the fields allowed to that viewer.
-For a transfer, reuse v2 listing entries and add an opaque immutable `fileRevision` per publication.
+For a transfer, use [UUID file entries](#file-uuids) and an opaque `fileRevision` per publication.
 A replacement always receives a new revision. Use a revision precondition on original reads and
 receipt writes. Reject a stale read with 412 and a stale state change with 409. Leave old routes
 compatible for ordinary transfers. Each scope has a monotonically increasing revision, including
@@ -113,7 +170,7 @@ unsupported combinations, including requests and clipboard-only copying in the f
 | Client successfully closed a saved output and acknowledged its revision | Save confirmed   | Only when burn is enabled   |
 | Connection failed, decryption failed, write failed or claim elapsed     | No confirmation  | Never                       |
 
-1. A capable reader calls `POST /deliveries/claims` for a specific mode, transfer, slug and revision.
+1. A capable reader calls `POST /deliveries/claims` for a specific mode, transfer UUID, file UUID and revision.
    Validate read permission. Issue a short lease and random confirmation token bound to that download.
    For burn, allow one live lease per revision and reject competing claims with a retry deadline.
 2. Require the lease on **every** original read path for a burn item. Reject unsupported direct or

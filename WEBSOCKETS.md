@@ -77,7 +77,7 @@ the first and last frames. The server sends the others.
 Publish **after** a successful state change. Increment the revision with that change, then fan out
 outside the storage lock. Enqueue only invalidations. On dispatch failure close affected connections
 so clients resynchronize. Expiry must also work without delivery of a final event. Compare epochs
-on resubscription and discard stale messages from old connections. Never include names, slugs,
+on resubscription and discard stale messages from old connections. Never include names, file UUIDs,
 bytes, user text, paths, direct links, passphrases, preview content or tokens in server events.
 
 ## Recovery without continuous polling

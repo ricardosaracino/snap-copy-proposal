@@ -11,7 +11,10 @@ and [API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/han
 for the [storage milestone](ROADMAP.md#sqlite-wal). Keep the database outside both upload
 roots. Stop writes during import. Verify sender access, individual expiry, Secure Copy unlock,
 Reverse Copy restart behaviour and used and reserved capacity on a staging host. Rehearse
-recovery with matching file and database snapshots. SQLite requires no proxy changes.
+recovery with matching file and database snapshots. Follow the
+[UUID migration checks](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#file-uuid-checks)
+to verify original and preview paths, proxy routing and compatibility with current clients.
+SQLite itself needs no new network service.
 The remaining upgrade steps apply to WebSockets.
 
 ## Before enabling clients

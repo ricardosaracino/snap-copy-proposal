@@ -34,25 +34,28 @@ and keep the first file's saved state wherever the client can verify it.
 
 ## SQLite WAL
 
-**Storage migration for the existing v2 API.** Standard, Secure and Reverse Copy keep their
-current client behaviour. This work can proceed independently of client releases.
+**Storage migration for Standard, Secure and Reverse Copy.** Keep transfer links stable.
+Adopt [file UUIDs](handoffs/sqlite-wal.md#file-uuids) in SQLite, on disk and in the
+[file API](HTTP.md#file-uuids). Coordinate the response change with existing clients.
 
 [Shared decision](handoffs/sqlite-wal.md) · [API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Secure manifest](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) · [Ops handoff](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 
-| Phase | Owner       | Deliverable                                                                                                                                                         | Evidence to proceed                                                                                           |
-| ----- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| DB1   | API         | Shared SQLite provider, WAL configuration and [versioned schema](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md#database-schema) | Reopening preserves data. Missing databases and incompatible schemas block startup.                           |
-| DB2   | API         | Transfer persistence and removal of `access.json`                                                                                                                   | Existing tokens, access renewal and Reverse Copy permissions work in both modes.                              |
-| DB3   | API         | Replace `manifest.json` with one nullable `transfers.manifest_json` field                                                                                           | Existing clients unlock transfers. Late publication and retries charge storage once.                          |
-| DB4   | API         | File metadata and per-file expiration                                                                                                                               | Renewing access leaves file deadlines unchanged. Same-name replacements get new deadlines.                    |
-| DB5   | API         | Database-driven cleanup and storage accounting                                                                                                                      | Expired files immediately disappear from listings. Failed removals remain charged until retry succeeds.       |
-| DB6   | API         | Restart recovery and filesystem reconciliation                                                                                                                      | Recovery preserves valid files, handles interrupted operations and closes Reverse Copy writes.                |
-| DB7   | Ops         | Database provisioning, monitoring and recovery procedures                                                                                                           | Staging verifies private storage, disk headroom, WAL health and a coordinated rollback.                       |
-| DB8   | API and Ops | Offline migration, integration tests and deployment verification                                                                                                    | [DB recovery](TESTING.md#sqlite-wal-recovery) passes with existing links, limits, deletion and expiry intact. |
+| Phase | Owner                              | Deliverable                                                                                                                                                         | Evidence to proceed                                                                                                          |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| DB1   | API                                | Shared SQLite provider, WAL configuration and [versioned schema](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md#database-schema) | Reopening preserves data. Missing databases and incompatible schemas block startup.                                          |
+| DB2   | API                                | Transfer persistence and removal of `access.json`                                                                                                                   | Existing tokens, access renewal and Reverse Copy permissions work in both modes.                                             |
+| DB3   | API                                | Replace `manifest.json` with one nullable `transfers.manifest_json` field                                                                                           | Existing clients unlock transfers. Late publication and retries charge storage once.                                         |
+| DB4   | API                                | Use globally unique `files.uuid`, separate `filename`, sizes and fixed expiry. Remove the old identifier column.                                                    | Existing UUIDs survive. Same-name replacement gets a new UUID. A stale delete cannot remove it.                              |
+| DB5   | API                                | Database-driven cleanup and storage accounting                                                                                                                      | Expired files immediately disappear from listings. Failed removals remain charged until retry succeeds.                      |
+| DB6   | API                                | Reconcile original and preview paths by UUID. Resume interrupted imports.                                                                                           | Recovery preserves IDs and deadlines, retries cleanup and closes Reverse Copy writes.                                        |
+| DB7   | Ops                                | Verify private storage, proxy routing, disk capacity, backups and rollback.                                                                                         | Staging restores matching UUID paths and metadata, including both preview sizes.                                             |
+| DB8   | API, Ops, Web, Android and Windows | Verify the offline migration and [client transition](HTTP.md#client-transition).                                                                                    | [DB recovery](TESTING.md#sqlite-wal-recovery) passes. Clients use UUIDs for requests and encrypted filenames for decryption. |
 
 Complete all eight phases before enabling the SQLite-backed build in production. Import and
 verify existing metadata before retiring either JSON file. Preserve an isolated, coordinated
 rollback copy. Once the service accepts writes, prohibit fallback to stale JSON files.
+Keep the existing v2 contract available during client rollout. Retire it only after verifying
+mixed-client uploads, downloads, Secure decryption and deletion.
 
 ## After the browser flow
 

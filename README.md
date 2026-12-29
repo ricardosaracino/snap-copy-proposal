@@ -47,8 +47,9 @@ and [v2 API specification](https://github.com/ricardosaracino/snap-copy-api/blob
 
 Use [SQLite with write-ahead logging](handoffs/sqlite-wal.md) for transfer access, per-file
 expiry and the [client-supplied Secure manifest](handoffs/sqlite-wal.md#secure-manifest).
-Keep originals and previews on disk. The [migration plan](ROADMAP.md#sqlite-wal) covers
-current Standard, Secure and Reverse Copy flows without changing client behaviour.
+Identify each file with a [UUID](handoffs/sqlite-wal.md#file-uuids) and keep its filename
+separate. Originals and previews stay on disk. The [roadmap](ROADMAP.md#sqlite-wal) covers
+storage migration and the [client transition](HTTP.md#client-transition).
 
 Use a single versioned WebSocket connection per active client to signal changes. HTTPS carries files,
 manifests, credentials, commands and authoritative state. Recover missed events with a fresh snapshot.
