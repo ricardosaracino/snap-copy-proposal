@@ -1,6 +1,6 @@
 # Privacy in the Snap Copy proposal
 
-Last updated: 2026-12-27
+Last updated: 2026-12-29
 
 This repository contains design documents. It runs no transfer service and collects no files.
 GitHub hosts public contributions. Remove personal information, credentials and live links
@@ -32,6 +32,12 @@ each upload completes. Invitations and pair sessions have their own shorter or b
 Revoke consumed grants, clear local keys when locked, expire receipts with the transfer and remove
 temporary files after use. Cleanup can follow access revocation. Local copies and browser history
 are under the recipient's control.
+
+For [SQLite WAL](handoffs/sqlite-wal.md), keep only the temporary delivery records needed for
+opted-in transfers. Store no raw grants, keys, file bytes or plaintext filenames. Keep a minimal
+record of pending removal until cleanup succeeds. Restrict database files, sidecars and any
+recovery copies to authorized operators and the service. Expire migration backups promptly and
+prevent restores from making consumed files available again.
 
 Before enabling a feature, document new fields, hosting, access, retention, deletion, permission
 prompts and any third-party processing in each affected product's privacy notice. Keep draft claims

@@ -1,11 +1,15 @@
 # Delivery roadmap
 
-[Proposal](README.md) · [Feature decisions](FEATURES.md) · [Acceptance tests](TESTING.md)
+[Proposal](README.md) · [SQLite WAL](#sqlite-wal) · [Feature decisions](FEATURES.md) · [Acceptance tests](TESTING.md)
 
 The milestones express dependencies. They do not assign release numbers or dates. Features stay
 hidden on clients until the required server capabilities and client checks pass.
 
 ## First delivery
+
+The [v2.1.0 API](https://github.com/ricardosaracino/snap-copy-api/blob/main/README.md#reverse-copy)
+already supports Reverse Copy with a shared write token and live events. The separate approval
+flow below is proposed. Existing Reverse Copy and ordinary transfers can run without SQLite.
 
 **Demonstrate Reverse Copy and live gallery in two browsers.** On a PC, open Receive. Scan with
 a phone camera, review two files and send. Download the first while the second is still uploading.
@@ -28,6 +32,23 @@ and keep the first file's saved state wherever the client can verify it.
 | Strip metadata   | Shared sample files and an agreed list of supported formats | Reopen the outgoing copy and preview, inspect tags and compare orientation.                                                                  |
 | Snap Copy Chrome | v2 Standard upload contract and Paste file conventions      | Run the [extension checklist](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/TESTING.md) with restricted browser permissions. |
 
+## SQLite WAL
+
+**Storage milestone · API and Ops · required before receipts and burn.** This work can start
+alongside the browser flow. See the [shared brief](handoffs/sqlite-wal.md),
+[API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md)
+and [Ops handoff](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md).
+
+| Order | Owner       | Deliverable                                                                                               | Evidence to proceed                                                                                                                  |
+| ----- | ----------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| DB1   | API         | One local SQLite provider, validated path, WAL, versioned schema and explicit first install               | Repeated starts preserve data. An interrupted migration, missing database or incompatible schema cannot silently create empty state. |
+| DB2   | API         | Immutable revisions, exclusive claims, idempotent results and recoverable disposal                        | Two claimants produce one winner. A crash between consumption and deletion never restores access.                                    |
+| DB3   | Ops and API | Provision a staging volume, verify the packaged engine, monitor capacity and rehearse compatible rollback | [DB recovery](TESTING.md#sqlite-wal-recovery) passes in both modes. Existing links, deadlines and Reverse Copy still work.           |
+
+Keep policy creation disabled for DB1 through DB3. Test the persistence layer with synthetic
+records first. Then verify the complete client flow for receipts before introducing burn. Evaluate
+pairing and request storage in their own milestones. No release date or schema migration is implied.
+
 ## After the browser flow
 
 1. **Native receiving and sending.** Windows accepts incoming originals with a reviewed destination.
@@ -35,10 +56,12 @@ and keep the first file's saved state wherever the client can verify it.
    target. Release native Secure support per direction after cross-client fixture tests.
 2. **Snap Lens.** Build on Android sending. Verify local editing, PDF creation, cancellation and cleanup.
    Windows and Web receive the resulting ordinary file.
-3. **Transfer receipts.** Add per-file confirmation on clients with reliable save feedback. Bind each
-   receipt to the file revision. Prove the behaviour with browsers that can only launch a download.
-4. **Burn after download.** Gate the option on an enforceable server policy, exclusive claims, restart
-   recovery and truthful status text. Clients without confirmed saving must receive an actionable error.
+3. **Transfer receipts.** After [DB1–DB3](#sqlite-wal), add per-file confirmation on clients that can
+   verify a save. Bind each receipt to a file revision. Check that a browser that can only start a
+   download never reports a confirmed save.
+4. **Burn after download.** Require [SQLite recovery](#sqlite-wal), verified receipts and exclusive claims.
+   Block access to consumed files immediately and retry failed cleanup. Explain how to use a supported
+   client when the current one cannot confirm a save.
 5. **Snap Copy Live.** Reuse invitation validation and event transport for temporary, approved,
    two-way sessions. Test reconnect, a rejected third member and unlink while a file is in flight.
 6. **Snap Request.** Build a separate collection permission model after storage and abuse limits are

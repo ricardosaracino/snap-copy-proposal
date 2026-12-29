@@ -4,9 +4,9 @@
 
 **Proposed owners** — API, Web, Android, Windows and Chrome
 
-Requires revision-bound delivery claims and private sender status.
+Requires [storage recovery checks](../TESTING.md#sqlite-wal-recovery), revision-bound delivery claims and private sender status.
 
-Related work — [Shared WebSockets](websockets.md)
+Related work — [SQLite WAL](sqlite-wal.md) · [Shared WebSockets](websockets.md)
 
 ## Behaviour
 
@@ -18,7 +18,7 @@ identify who received a file or prove that anyone opened it.
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/transfer-receipts.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/transfer-receipts.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/transfer-receipts.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/transfer-receipts.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/transfer-receipts.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/transfer-receipts.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/transfer-receipts.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/transfer-receipts.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/transfer-receipts.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/transfer-receipts.md)
 
 ## Acceptance
 

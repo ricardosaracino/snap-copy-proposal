@@ -4,9 +4,9 @@
 
 **Proposed owners** — API, Web, Android, Windows and Chrome
 
-Depends on the receipt contract and server-enforced exclusive claims.
+Depends on [storage recovery checks](../TESTING.md#sqlite-wal-recovery), the receipt contract and server-enforced exclusive claims.
 
-Related work — [Transfer receipts](transfer-receipts.md)
+Related work — [SQLite WAL](sqlite-wal.md) · [Transfer receipts](transfer-receipts.md)
 
 ## Behaviour
 
@@ -21,7 +21,7 @@ copy, guaranteed erasure or access by a particular person.
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/burn-after-download.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/burn-after-download.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/burn-after-download.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/burn-after-download.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/burn-after-download.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/burn-after-download.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/burn-after-download.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/burn-after-download.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/burn-after-download.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/burn-after-download.md)
 
 ## Acceptance
 

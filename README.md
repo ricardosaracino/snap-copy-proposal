@@ -1,13 +1,13 @@
 # Snap Copy implementation proposal
 
-**Status — proposed · 27 December 2026 · documentation only**
+**Status — proposed · 29 December 2026 · documentation only**
 
 Start with a familiar problem. You are filling out a form on a PC and need a photo from your phone.
 Choose **Receive**, scan the QR code, select the photo and review it on the PC. Later, that same
 connection can carry a scanned document or a pasted address. A shared event channel keeps the
 gallery up to date across clients.
 
-[Roadmap](ROADMAP.md) · [Feature decisions](FEATURES.md) · [HTTP contract](HTTP.md) · [WebSocket contract](WEBSOCKETS.md) · [Test plan](TESTING.md) · [Operations](OPERATIONS.md) · [Privacy](PRIVACY.md)
+[Roadmap](ROADMAP.md) · [SQLite WAL](handoffs/sqlite-wal.md) · [Feature decisions](FEATURES.md) · [HTTP contract](HTTP.md) · [WebSocket contract](WEBSOCKETS.md) · [Test plan](TESTING.md) · [Operations](OPERATIONS.md) · [Privacy](PRIVACY.md)
 
 ## Start here
 
@@ -15,17 +15,16 @@ gallery up to date across clients.
 2. Agree on the HTTP and WebSocket examples, including reconnection and permission tests. Keep the existing v2 transfer routes compatible.
 3. Open the [individual handoff](handoffs/README.md) for your feature and client. Each handoff names the code to inspect, work order and release checks.
 
-| Project                                                         | Responsibility                                                     | Implementation brief                                                                                               |
-| --------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| [API](https://github.com/ricardosaracino/snap-copy-api)         | Invitation claims, events, file policies and private collections   | [NestJS handoffs](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/README.md)      |
-| [Web](https://github.com/ricardosaracino/snap-copy-web)         | Browser sender and receiver, live gallery, Paste and request pages | [Angular handoffs](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/README.md)     |
-| [Android](https://github.com/ricardosaracino/snap-copy-android) | Scanner routing, Share, native sending and Lens                    | [Android handoffs](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/README.md) |
-| [Windows](https://github.com/ricardosaracino/snap-copy-windows) | Receive into a folder, Explorer, clipboard and pairing             | [Windows handoffs](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/README.md) |
-| [Chrome](https://github.com/ricardosaracino/snap-copy-chrome)   | Send one selected item from the browser                            | [Extension handoffs](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/README.md)             |
-| [Operations](https://github.com/ricardosaracino/snap-copy-ops)  | Upgrade routing, capacity, compatibility and rollback              | [Deployment proposal](OPERATIONS.md)                                                                               |
+| Project                                                         | Responsibility                                                     | Implementation brief                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [API](https://github.com/ricardosaracino/snap-copy-api)         | Invitation claims, events, file policies and private collections   | [NestJS handoffs](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/README.md)                                   |
+| [Web](https://github.com/ricardosaracino/snap-copy-web)         | Browser sender and receiver, live gallery, Paste and request pages | [Angular handoffs](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/README.md)                                  |
+| [Android](https://github.com/ricardosaracino/snap-copy-android) | Scanner routing, Share, native sending and Lens                    | [Android handoffs](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/README.md)                              |
+| [Windows](https://github.com/ricardosaracino/snap-copy-windows) | Receive into a folder, Explorer, clipboard and pairing             | [Windows handoffs](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/README.md)                              |
+| [Chrome](https://github.com/ricardosaracino/snap-copy-chrome)   | Send one selected item from the browser                            | [Extension handoffs](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/README.md)                             |
+| [Operations](https://github.com/ricardosaracino/snap-copy-ops)  | Upgrade routing, capacity, compatibility and rollback              | [Operations](OPERATIONS.md) · [Storage rollout](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md) |
 
-The four existing application handoffs live on review branches. The two planning repositories use
-`main`. This repository contains no deployable application. Refer to the [current web app](https://snapcopy.cc/)
+Project handoffs are linked from `main`. This repository contains no deployable application. Refer to the [current web app](https://snapcopy.cc/)
 and [v2 API specification](https://github.com/ricardosaracino/snap-copy-api/blob/main/openapi.yaml) for today's behaviour.
 
 ## What changes for users
@@ -45,6 +44,10 @@ and [v2 API specification](https://github.com/ricardosaracino/snap-copy-api/blob
 | Remove embedded photo details before sharing            | [Strip metadata](FEATURES.md#strip-metadata)           |
 
 ## Architecture decision
+
+Adopt [SQLite with write-ahead logging](handoffs/sqlite-wal.md) for opt-in delivery metadata on
+the API host. Keep file bytes on disk. The [storage milestone](ROADMAP.md#sqlite-wal) covers
+migrations and recovery before receipts or burn can be enabled.
 
 Use a single versioned WebSocket connection per active client to signal changes. HTTPS carries files,
 manifests, credentials, commands and authoritative state. Recover missed events with a fresh snapshot.

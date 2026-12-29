@@ -93,6 +93,10 @@ destination and limits before sending.
 
 ## Receipts and burn
 
+[SQLite WAL](handoffs/sqlite-wal.md) is the proposed durable store for these operations.
+Require [DB recovery](TESTING.md#sqlite-wal-recovery) before enabling either policy.
+Database paths, settings and schema versions stay private to the API.
+
 Both options default off. Bind a policy to the transfer before the first upload through an atomic
 policy-aware create operation, proposed `POST /transfers` with mode and policy. This operation is
 separate from the existing empty-body PUT. Persist the policy before allowing reads. Suppress
