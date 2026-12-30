@@ -84,8 +84,9 @@ See the [Chrome design](https://github.com/ricardosaracino/snap-copy-chrome/blob
 ## SQLite WAL
 
 Store transfer access, file deadlines, filenames and Secure manifests in SQLite. Use a unique
-[file UUID](handoffs/sqlite-wal.md#file-uuids) for requests and on-disk paths. Keep the current
-transfer links, same-name replacement rules and client-side encryption.
+[file UUID](handoffs/sqlite-wal.md#file-uuids) for requests and on-disk paths. Keep the transfer
+link format, same-name replacement rules and client-side encryption. API deployments clear
+previous shares and create the schema from scratch.
 
 [Full handoff](handoffs/sqlite-wal.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Ops](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 

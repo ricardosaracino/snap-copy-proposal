@@ -1,6 +1,6 @@
 # Feature handoffs
 
-[Proposal](../README.md) · [Delivery order](../ROADMAP.md) · [Acceptance matrix](../TESTING.md)
+[Project suite handoff](project-suite.md) · [Proposal](../README.md) · [Delivery order](../ROADMAP.md) · [Acceptance matrix](../TESTING.md)
 
 Each row has a shared brief and direct links to the relevant repository tasks. Use the shared
 WebSocket contract for push updates. The ordinary file inputs can proceed independently.

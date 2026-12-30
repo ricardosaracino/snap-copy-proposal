@@ -1,10 +1,13 @@
 # SQLite WAL for existing transfers
 
-[Handoffs](README.md) · [Roadmap](../ROADMAP.md#sqlite-wal) · [API migration](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Manifest handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) · [Ops rollout](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
+[Handoffs](README.md) · [Roadmap](../ROADMAP.md#sqlite-wal) · [API storage](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Manifest handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) · [Ops rollout](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 
 **Decision for Standard, Secure and Reverse Copy** — store transfer access, deadlines, file
-metadata and Secure manifests in one SQLite database with write-ahead logging. Replace `slug`
-with the file's existing `uuid`. Keep the transfer UUID and public sharing link unchanged.
+metadata and Secure manifests in one SQLite database with write-ahead logging. A transfer
+UUID identifies a share. A file UUID identifies one published file.
+
+**No migrations.** All API deployments, including redeploys and rollbacks, end active shares
+and start empty. Ordinary service restarts preserve unexpired shares.
 
 The [eight-phase roadmap](../ROADMAP.md#sqlite-wal) covers the API, Ops and the
 [client transition](../HTTP.md#client-transition). The current service still uses v2.
@@ -13,14 +16,14 @@ for the column definitions, constraints and indexes.
 
 ## Where the data lives
 
-| Today                                               | After migration                                          | Behaviour to preserve                                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Transfer folder and `access.json`                   | `transfers` row unique by mode and UUID                  | Validate the existing token digest, preserve the access deadline and retain the optional Reverse Copy marker. |
-| `manifest.json` in a Secure folder                  | One nullable `transfers.manifest_json` field             | The client creates and unlocks the manifest. The API validates, stores and returns the complete object.       |
-| Name-derived file identifier                        | Unique `files.uuid` and separate `files.filename`        | Standard retains the original name. Secure retains only the encrypted name.                                   |
-| Original modification time and measured file sizes  | `files` rows linked to the transfer, with indexed expiry | Each upload has its own publication time, fixed deadline, size and preview accounting.                        |
-| Original, preview and staging bytes                 | Existing Standard and Secure storage roots               | Preserve file contents, path checks and encryption.                                                           |
-| Active receive sessions, unused tickets and sockets | API memory                                               | A restart ends writes for existing receive sessions. Published files retain their read deadlines.             |
+| Data                                                | Location                                         | Behaviour                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Installation identity                               | Singleton row and matching private identity file | Verify at startup. Generate a fresh pair on deployment.                                               |
+| Transfer access                                     | `transfers` row unique by mode and UUID          | Store the token digest, deadlines and optional Reverse Copy marker.                                   |
+| Secure manifest                                     | Nullable `transfers.manifest_json`               | The client creates and unlocks the manifest. The API validates and returns the complete object.       |
+| File metadata                                       | `files` rows linked to the transfer              | Keep the file UUID, exact stored name, original and preview sizes, publication time and fixed expiry. |
+| Original, preview and staging bytes                 | Separate Standard and Secure roots               | Use private storage outside the public site.                                                          |
+| Active receive sessions, unused tickets and sockets | API memory                                       | A restart ends receive writes. Published files keep their deadlines.                                  |
 
 One API process owns the database on local storage. Keep transactions short. Reconcile disk
 operations with committed metadata on startup. Track SQLite and WAL disk usage separately
@@ -72,14 +75,18 @@ Use the indexed deadlines to select due records for the existing minute sweep. B
 reads immediately. Remove originals and previews under the transfer lock and retain failed
 deletions for retry. Recheck file identity so cleanup cannot remove a same-name replacement.
 
-## Migration and release checks
+## Deployment and release checks
 
-Import existing access, deadlines, manifests and capacity charges offline. Preserve assigned
-file UUIDs. Allocate one UUID for each file that lacks one. Record the mapping before moving
-originals and previews. Verify counts, contents, paths and existing links before retiring the
-old layout. Resume interrupted work from the recorded mapping. Never reconstruct access from
-stale metadata or a directory scan.
+1. Close traffic, stop the API and stage the target build. Notify users that existing links
+   will stop working. Keep only code and configuration for rollback.
+2. Clear the contents of both private upload roots, including previews and staging files.
+   Reset the dedicated database directory, including the identity and SQLite sidecars.
+3. Run the build's installer once as the service account. It creates all tables and indexes
+   from the current schema. Start one API process. Verify WAL, the expected schema and both
+   sharing modes before opening traffic. Test that previous links no longer work.
+4. A rollback repeats the same sequence using the previous verified build. Never restore
+   transfer data. Ordinary restarts verify the existing database and must fail safely if it
+   is missing or incompatible. Never attach the reset to service startup.
 
-Require the [DB recovery exercise](../TESTING.md#sqlite-wal-recovery) on staging and a
-coordinated rollback rehearsal. Update Web, Android and Windows before retiring support for
-the old file contract. No additional database service is required.
+Run the [staging exercise](../TESTING.md#sqlite-wal-recovery) and the
+[Ops checks](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#file-uuid-checks).

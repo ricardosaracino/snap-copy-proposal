@@ -7,6 +7,21 @@ and user data in their owning projects. Check current repository sources before 
 behaviour. An approved plan and a released capability are distinct states. Change another repository
 only when the user includes it in the task.
 
+## Transfer storage policy
+
+- Never plan or implement a transfer data migration. Maintain one complete schema for the
+  current API build. Do not add upgrade scripts, imports, backfills, dual reads or adapters.
+- Every API deployment, including a redeploy or rollback, starts empty. Stop the API, clear
+  both private upload roots and the dedicated SQLite directory, then use the target build's
+  installer to create the schema and identity. Discard old links, access and manifests.
+  Never back up or restore transfer data as part of deployment.
+- Keep the reset out of service startup, crash recovery, reboots and web-only or configuration-only
+  changes. Ordinary starts must verify the existing store and fail closed on a mismatch.
+- Use file UUIDs exclusively. Keep the stored filename separate for display and Secure decryption.
+  Keep the [suite handoff](handoffs/project-suite.md), [test plan](TESTING.md#sqlite-wal-recovery)
+  and [Ops runbook](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
+  consistent with this policy.
+
 ## Maintaining decisions
 
 - Give each feature its own `handoffs/<feature>.md`. Update [the index](handoffs/README.md),

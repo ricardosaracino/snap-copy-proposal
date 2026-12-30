@@ -1,6 +1,8 @@
 # Snap Copy implementation proposal
 
-**Status — proposed · 29 December 2026 · documentation only**
+**[Start with the project suite handoff](handoffs/project-suite.md)** · 30 December 2026
+
+This planning repository distinguishes the current transfer flow from proposed extensions.
 
 Start with a familiar problem. You are filling out a form on a PC and need a photo from your phone.
 Choose **Receive**, scan the QR code, select the photo and review it on the PC. Later, that same
@@ -12,7 +14,7 @@ gallery up to date across clients.
 ## Start here
 
 1. Read the [first delivery milestone](ROADMAP.md#first-delivery). Two browser windows are enough to test the first complete flow.
-2. Agree on the HTTP and WebSocket examples, including reconnection and permission tests. Keep the existing v2 transfer routes compatible.
+2. Agree on the HTTP and WebSocket examples, including reconnection and permission tests. Check UUID-only file requests in every client.
 3. Open the [individual handoff](handoffs/README.md) for your feature and client. Each handoff names the code to inspect, work order and release checks.
 
 | Project                                                         | Responsibility                                                     | Implementation brief                                                                                                               |
@@ -49,7 +51,8 @@ Use [SQLite with write-ahead logging](handoffs/sqlite-wal.md) for transfer acces
 expiry and the [client-supplied Secure manifest](handoffs/sqlite-wal.md#secure-manifest).
 Identify each file with a [UUID](handoffs/sqlite-wal.md#file-uuids) and keep its filename
 separate. Originals and previews stay on disk. The [roadmap](ROADMAP.md#sqlite-wal) covers
-storage migration and the [client transition](HTTP.md#client-transition).
+the [client transition](HTTP.md#client-transition). Every API deployment discards all
+transfers and creates a fresh schema. Ordinary restarts preserve unexpired files.
 
 Use a single versioned WebSocket connection per active client to signal changes. HTTPS carries files,
 manifests, credentials, commands and authoritative state. Recover missed events with a fresh snapshot.

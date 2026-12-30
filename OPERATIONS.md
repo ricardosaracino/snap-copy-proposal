@@ -8,14 +8,17 @@ This is a proposed deployment checklist. No production configuration is changed 
 
 Follow the [Ops handoff](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 and [API handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md)
-for the [storage milestone](ROADMAP.md#sqlite-wal). Keep the database outside both upload
-roots. Stop writes during import. Verify sender access, individual expiry, Secure Copy unlock,
-Reverse Copy restart behaviour and used and reserved capacity on a staging host. Rehearse
-recovery with matching file and database snapshots. Follow the
-[UUID migration checks](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#file-uuid-checks)
-to verify original and preview paths, proxy routing and compatibility with current clients.
-SQLite itself needs no new network service.
-The remaining upgrade steps apply to WebSockets.
+for the [storage milestone](ROADMAP.md#sqlite-wal). Every API deployment closes existing shares.
+Keep traffic closed while the API is stopped. Clear Standard and Secure files, previews,
+staging data and the entire dedicated database state. Create a fresh schema with the build's
+installer, then start one API instance. Verify that prior links fail and new transfers pass the
+[UUID checks](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#file-uuid-checks).
+No data migration or transfer backup is part of deployment.
+
+Reboots, service restarts and configuration-only changes reuse the existing store. A bad
+database must stop startup without erasing anything. SQLite needs no network service.
+The remaining steps concern WebSockets. Verify upgrade forwarding in the deployed proxy
+before enabling live updates.
 
 ## Before enabling clients
 
@@ -53,15 +56,16 @@ API errors and upload latency with the baseline. Use generated files and discard
 
 ## Rollback
 
-Before reverting the API, check schema compatibility and whether the service has accepted
-writes since migration. Recover the matching file and metadata state together. Follow the
+An API rollback is a deployment. Clear the three private storage directories and initialize
+the previous supported build's schema. Old shares cannot be restored. Follow the
 [storage rollback criteria](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#5-rollback-criteria).
 
+For a feature or proxy rollback that leaves the API build in place, keep the existing database.
 Disable new invitations, pairs, requests and policy creation. Let active HTTP work drain. Keep
 authorization, revocation and burn enforcement online for existing resources. Disable event discovery
 and close sockets with a reconnect hint only if recovery is expected. Clients show manual refresh.
 Revert the gateway and proxy changes after connections drain. Never downgrade to a reader that
 ignores a protected file. Retain a compatible reader or deny affected reads until cleanup completes.
 
-Verify old QR codes, private collection isolation, consumed files, retention jobs and both sharing
+Verify the expected QR lifetime, private collection isolation, consumed files, retention jobs and both sharing
 modes after rollback. Record the staged result in the Ops change review before a production rollout.

@@ -1,6 +1,6 @@
 # Privacy in the Snap Copy proposal
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 This repository contains design documents. It runs no transfer service and collects no files.
 GitHub hosts public contributions. Remove personal information, credentials and live links
@@ -36,12 +36,13 @@ are under the recipient's control.
 The [SQLite WAL plan](handoffs/sqlite-wal.md) stores access digests, deadlines, file UUIDs,
 sizes and the validated Secure manifest, including its wrapped transfer key. File UUIDs are
 independent of filenames. SQLite stores the exact Standard name and only the encrypted name
-for Secure files. Legacy Standard file URLs can still reveal names.
+for Secure files.
 
-Keep raw tokens, passphrases and unwrapped keys out of storage. Restrict database files,
-migration mappings and recovery copies to the service and authorized operators. Exclude file
-identifiers, names, manifest bodies and full file URLs from logs. Remove metadata with its
-transfer and prevent restores from reopening expired or deleted transfers.
+Keep raw tokens, passphrases and unwrapped keys out of storage. Restrict database files and
+uploads to the service and authorized operators. Exclude file identifiers, names, manifest
+bodies and full file URLs from logs. Each API deployment, including rollback, clears all
+server-side transfers, even before their usual expiry. Do not retain transfer backups.
+Tell users about the interruption before deployment. This does not erase downloaded copies.
 
 Before enabling a feature, document new fields, hosting, access, retention, deletion, permission
 prompts and any third-party processing in each affected product's privacy notice. Keep draft claims
