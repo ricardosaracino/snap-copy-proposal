@@ -1,4 +1,4 @@
-# Privacy in the Snap Copy proposal
+# Snap Copy Proposal Privacy Policy
 
 Last updated: 2026-12-30
 
@@ -44,6 +44,12 @@ bodies and full file URLs from logs. Each API deployment, including rollback, cl
 server-side transfers, even before their usual expiry. Do not retain transfer backups.
 Tell users about the interruption before deployment. This does not erase downloaded copies.
 
+## Review before release
+
 Before enabling a feature, document new fields, hosting, access, retention, deletion, permission
 prompts and any third-party processing in each affected product's privacy notice. Keep draft claims
-out of live policies. Contact <support@snapcopy.cc> with privacy concerns.
+out of live policies.
+
+## Contact
+
+Contact <support@snapcopy.cc> with privacy concerns.

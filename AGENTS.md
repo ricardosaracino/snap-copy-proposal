@@ -1,6 +1,18 @@
 # Agent instructions for Snap Copy Proposal
 
-## Scope
+## Start here
+
+[README](README.md) · [Privacy policy](PRIVACY.md) · [License](LICENSE) · [Handoffs](handoffs/README.md) · [Changelog](CHANGES.md)
+
+Run `git status --short` and review the relevant diff before editing. Preserve unrelated changes.
+
+| Task              | Where to start                                                                                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project ownership | Read the [suite handoff](handoffs/project-suite.md) and [feature index](handoffs/README.md). Identify the affected clients and check implementation status before revising the [roadmap](ROADMAP.md). |
+| Contracts         | Compare [HTTP](HTTP.md), [WebSockets](WEBSOCKETS.md), [operations](OPERATIONS.md) and [privacy](PRIVACY.md). Keep the current behaviour and proposed changes clearly labelled.                        |
+| Verification      | Map each decision to a [test case](TESTING.md) and an owning project. Check links, example payloads and any deployment implications.                                                                  |
+
+## Project scope
 
 This is the planning repository. Keep implementation code, production settings, store submissions
 and user data in their owning projects. Check current repository sources before describing shipped
@@ -35,6 +47,12 @@ only when the user includes it in the task.
   information out of examples. Keep privacy and security reporting instructions current.
 - Identify the implementation owner, prerequisites and test evidence for every milestone. Never mark
   a feature complete based on this repository alone.
+
+## Documentation and handoff
+
+- Keep the README introduction and navigation above the detailed sections. Preserve section anchors, examples and third-party notices.
+- Check relative links, heading targets and the final diff. Keep policy wording and licensing terms intact during layout changes.
+- Summarize the change, checks run, remaining risks and next step if work is unfinished. Name the owner and next acceptance check for each unresolved decision.
 
 ## Verification and delivery
 

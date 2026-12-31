@@ -9,3 +9,7 @@
 - Align the [UUID-only file contract](HTTP.md#file-uuids) with the API and update the staging checks.
 - Document [SQLite WAL](handoffs/sqlite-wal.md) storage for access records, [file UUIDs](handoffs/sqlite-wal.md#file-uuids), filenames, expiry and Secure manifests.
 - Document the proposed Snap Copy roadmap, shared contracts, privacy boundaries and feature handoffs.
+
+### Technical Changes
+
+- Align README navigation and privacy formatting. Add [agent instructions](AGENTS.md#start-here) for contract review and cross-project handoffs.

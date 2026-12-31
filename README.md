@@ -1,15 +1,15 @@
 # Snap Copy implementation proposal
 
-**[Start with the project suite handoff](handoffs/project-suite.md)** · 30 December 2026
-
 This planning repository distinguishes the current transfer flow from proposed extensions.
+
+**[Project suite handoff](handoffs/project-suite.md)** (30 December 2026) · [Roadmap](ROADMAP.md) · [SQLite WAL](handoffs/sqlite-wal.md) · [Feature decisions](FEATURES.md) · [HTTP](HTTP.md) · [WebSockets](WEBSOCKETS.md) · [Testing](TESTING.md) · [Operations](OPERATIONS.md)
+
+[Privacy policy](PRIVACY.md) · [MIT license](LICENSE) · [Agent guide](AGENTS.md) · [Changelog](CHANGES.md)
 
 Start with a familiar problem. You are filling out a form on a PC and need a photo from your phone.
 Choose **Receive**, scan the QR code, select the photo and review it on the PC. Later, that same
 connection can carry a scanned document or a pasted address. A shared event channel keeps the
 gallery up to date across clients.
-
-[Roadmap](ROADMAP.md) · [SQLite WAL](handoffs/sqlite-wal.md) · [Feature decisions](FEATURES.md) · [HTTP contract](HTTP.md) · [WebSocket contract](WEBSOCKETS.md) · [Test plan](TESTING.md) · [Operations](OPERATIONS.md) · [Privacy](PRIVACY.md)
 
 ## Start here
 
@@ -61,4 +61,8 @@ Avoid a permanent timer that requests a full listing from every open gallery.
 Keep Standard and Secure Copy as the sharing modes. Keep scanning, pasting and sharing as ways to
 choose input. A user can send a scan through a one-time transfer without opting into Live.
 
-[How to contribute](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Report a security concern](SECURITY.md) · [MIT license](LICENSE)
+[How to contribute](CONTRIBUTING.md) · [Report a security concern](SECURITY.md)
+
+## License
+
+[MIT License](LICENSE) · Copyright © 2026 Ricardo Saracino
