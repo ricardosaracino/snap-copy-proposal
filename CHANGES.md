@@ -12,4 +12,5 @@
 
 ### Technical Changes
 
+- Clarify Git permissions, track [handoff status](handoffs/README.md) and add [continuous integration](.github/workflows/ci.yml) for local links, examples and handoff coverage.
 - Align README navigation and privacy formatting. Add [agent instructions](AGENTS.md#start-here) for contract review and cross-project handoffs.
