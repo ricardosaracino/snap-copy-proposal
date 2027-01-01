@@ -15,7 +15,7 @@ a download, trigger deletion, paste content or change a sharing policy.
 | Live gallery      | `transfer` | Open authorized gallery                    | Listing with file revisions, expiry and manifest readiness |
 | Snap Copy Live    | `pair`     | Joining or paired                          | Member state and unread offers                             |
 | Snap Request      | `request`  | Owner view only                            | Owner's submissions and remaining capacity                 |
-| Receipts and burn | `receipt`  | Sender monitoring opted-in results         | Per-revision status without recipient identity             |
+| Receipts and burn | `receipt`  | Sender with a private receipt grant        | Per-revision status without recipient identity             |
 
 Paste, Share, Lens, metadata cleaning and one-off Chrome sends do not open their own sockets.
 

@@ -152,36 +152,45 @@ destination and limits before sending.
 
 ## Receipts and burn
 
-Both options default off. Bind a policy to the transfer before the first upload through an atomic
-policy-aware create operation, proposed `POST /transfers` with mode and policy. This operation is
-separate from the existing empty-body PUT. Persist the policy before allowing reads. Suppress
-unsupported combinations, including requests and clipboard-only copying in the first release.
+Proposed for Web and API first. Apply the same routes under the Standard base and `/secure`.
+The file UUID identifies the immutable upload. A replacement has a new UUID. Never match by name.
 
-| Evidence                                                                | Sender status    | Can remove the server copy? |
-| ----------------------------------------------------------------------- | ---------------- | --------------------------- |
-| Listing, thumbnail, HEAD, link preview                                  | Available        | Never                       |
-| Original stream opened                                                  | Download started | Never                       |
-| Browser handed bytes to its download manager                            | No confirmation  | Never                       |
-| Client successfully closed a saved output and acknowledged its revision | Save confirmed   | Only when burn is enabled   |
-| Connection failed, decryption failed, write failed or claim elapsed     | No confirmation  | Never                       |
+1. Request delivery support with `X-Snap-Copy-Delivery: 1` on the existing empty `PUT /transfer/:uuid`.
+   Return the write token plus `receiptToken`, `recoveryCode` and `recoveryExpiresAt`. Unmodified
+   callers keep the existing response. Only offer controls when the server grants support.
+2. Use `X-Snap-Copy-Burn: 1` on upload to protect a file before publication. Default off.
+   `PUT /transfer/:uuid/burn` with the writer bearer and `{fileUuids, enabled}` changes selected
+   files together. Reject stale or claimed items. Never downgrade a protected retry.
+3. Listings flag receipt support and protected files. Explain what will be reported.
+   `POST /transfer/:uuid/claim/:fileUuid` returns a short-lived opaque `claimToken` scoped to
+   the exact original. Enforce one live claim for a protected item. Resolve contention with 409.
+   Require the token in `X-Snap-Copy-Claim` on `GET /download/:uuid/:fileUuid` for protected reads.
+   Deny partial reads, competing downloads and alternate original routes. A preview never counts.
+4. After a complete response, successful local verification and destination close, send
+   `POST /transfer/:uuid/claim/:fileUuid/confirm` with the same claim header. Replay a lost reply
+   with the same token. Release an unsuccessful save with `DELETE /transfer/:uuid/claim/:fileUuid`
+   or let it expire. Dispatch to a download manager cannot confirm a save. Refuse unsupported
+   protected downloads before claiming. Ordinary downloads remain compatible.
+5. Record a receipt once. For burn, make the original and both previews inaccessible atomically
+   with the receipt. Retry physical cleanup after failures and restarts. Notify subscribers after
+   commit. Retain the minimum result until transfer expiry even if the last row disappears.
+   Reports establish neither identity nor human viewing. A recipient can keep a saved copy.
 
-1. A capable reader calls `POST /deliveries/claims` for a specific mode, transfer UUID, file UUID and revision.
-   Validate read permission. Issue a short lease and random confirmation token bound to that download.
-   For burn, allow one live lease per revision and reject competing claims with a retry deadline.
-2. Require the lease on **every** original read path for a burn item. Reject unsupported direct or
-   range requests. Bind the one stream to its claim. Release aborted attempts safely. A slow active
-   stream may renew its lease within the file deadline. A lease cannot extend file retention.
-3. After the server completed streaming and the client verified and closed the local output, the client
-   calls `POST /deliveries/:claimId/confirm` with the token, revision and idempotency key. Record the
-   client report once. Acknowledge duplicate confirmations consistently even after removal.
-4. For burn, atomically mark the revision unavailable and record the receipt before returning success.
-   Block all new reads, preview paths and stale writes to that revision. Remove the original and both
-   previews through cleanup, retry disk failures and reconcile usage. Never delete a replacement.
-   Retain the minimal sender-only result until the transfer deadline, even when the listing is empty.
-5. On cancellation release the claim or let it expire. After restart, recover consumed states before
-   serving bytes. If policy state is ambiguous, deny the protected read and reconcile it. Do not
-   silently revert to public download behaviour.
+### Sender recovery
 
-Receipts are client reports. They cannot establish identity or human viewing. Keep them in a private sender
-scope using a separate read-only receipt grant issued at creation. Do not keep the writer alive for
-status updates. Disclose the limited retry guarantees before enabling burn.
+`GET /transfer/:uuid/status` accepts the independent receipt bearer. Return a read-only snapshot of
+published files, Secure manifest where needed, and minimal receipts (file UUID, time and burn result).
+Keep names, previews and recipient details out of consumed records. Never extend retention.
+Use a private status response with `Cache-Control: no-store`. Never use a download listing for recovery.
+
+`POST /transfer/:uuid/recover` accepts `{code}` as six decimal digits including leading zeros.
+Issue random codes, keep a protected verifier, expire after at most ten minutes or transfer expiry
+and disable only recovery after five failed guesses. Rate limit requests. Use the same rejection
+for missing, invalid, expired or exhausted codes. Serialize redemption, rotate the code and
+receipt token, invalidate old access and preserve the original deadline. Return no write grant.
+Require the original key locally for Secure metadata. A key retry keeps the new grant in memory.
+
+Keep credentials out of links, QR codes, logs, event payloads and persistent client storage. A
+reload can only recover server state using the UUID and code. A rollback must stop new protected
+transfers before removing support. Never serve existing protected originals through a legacy path.
+Follow the clean API deployment policy. Ordinary restarts preserve enforcement and receipts.

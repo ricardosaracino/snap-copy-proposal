@@ -59,7 +59,9 @@ is carried forward. A normal restart reuses the verified store.
    target. Release native Secure support per direction after cross-client fixture tests.
 2. **Snap Lens.** Build on Android sending. Verify local editing, PDF creation, cancellation and cleanup.
    Windows and Web receive the resulting ordinary file.
-3. **Transfer receipts.** Add per-file confirmation on clients that can
+3. **Transfer receipts.**
+   Coordinate [sender recovery](handoffs/sender-recovery.md), receipts and burn as one Web and API milestone. Verify read-only recovery, key retry and a lost acknowledgement together.
+   Add per-file confirmation on clients that can
    verify a save. Bind each receipt to a file revision. Check that a browser that can only start a
    download never reports a confirmed save.
 4. **Burn after download.** Require verified receipts and exclusive claims.

@@ -2,7 +2,7 @@
 
 [All handoffs](README.md) · [Roadmap](../ROADMAP.md) · [HTTP contract](../HTTP.md) · [Event protocol](../WEBSOCKETS.md)
 
-**Proposed owners** — API, Web, Android, Windows and Chrome
+**Proposed owners** — API, Web, Android, Windows, Chrome and Ops
 
 Depends on the receipt contract and server-enforced exclusive claims.
 
@@ -10,18 +10,13 @@ Related work — [Transfer receipts](transfer-receipts.md)
 
 ## Behaviour
 
-Explain before sending that each original becomes unavailable on the server after the first
-confirmed save. Display availability, a temporary busy state while another client has a claim,
-and a clear terminal state. Browsing the gallery, viewing thumbnails, failing decryption, cancelling
-or losing a network connection never confirms a save. A partial batch consumes only confirmed items.
+Burn defaults off. A sender can toggle **Burn all** and individual fire icons. Apply the setting before publication for queued files. Lock changes during a claim. Explain that only a confirmed save removes the server copy. Unsupported clients must decline protected originals.
 
-Keep the regular expiration deadline as a backstop. A recipient can keep local copies. A failed or
-withheld confirmation may allow another attempt after a lease expires. Avoid promises of exactly one
-copy, guaranteed erasure or access by a particular person.
+After saving, use **Burning** in the pending colour and show burning and burned counts. Retry an uncertain confirmation with the same claim. Once deletion is confirmed, remove the row and preview on both sides. Keep the totals and completion summary even for an empty list. Never delete the saved destination.
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/burn-after-download.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/burn-after-download.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/burn-after-download.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/burn-after-download.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/burn-after-download.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/burn-after-download.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/burn-after-download.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/burn-after-download.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/burn-after-download.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/burn-after-download.md) · [Ops](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/burn-after-download.md)
 
 ## Acceptance
 

@@ -41,6 +41,7 @@ and [v2 API specification](https://github.com/ricardosaracino/snap-copy-api/blob
 | Send a tab, link, image or selection                    | [Snap Copy Chrome](FEATURES.md#snap-copy-chrome)       |
 | Keep two devices connected for several exchanges        | [Snap Copy Live](FEATURES.md#snap-copy-live)           |
 | Collect files without exposing other submissions        | [Snap Request](FEATURES.md#snap-request)               |
+| Restore the sender view after a reload                  | [Sender recovery](handoffs/sender-recovery.md)         |
 | Understand which files a client reports saving          | [Transfer receipts](FEATURES.md#transfer-receipts)     |
 | Remove a server copy after a confirmed download         | [Burn after download](FEATURES.md#burn-after-download) |
 | Remove embedded photo details before sharing            | [Strip metadata](FEATURES.md#strip-metadata)           |

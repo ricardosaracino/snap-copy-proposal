@@ -4,6 +4,7 @@
 
 ### Added
 
+- Document [sender recovery](handoffs/sender-recovery.md), per-file receipts and burn after a confirmed save.
 - Add a [project suite handoff](handoffs/project-suite.md) covering all seven repositories and cross-client release checks.
 - Record the clean deployment policy in [AGENTS.md](AGENTS.md) and the roadmap. Every API deployment discards uploads and recreates SQLite. Restarts reuse the existing database.
 - Align the [UUID-only file contract](HTTP.md#file-uuids) with the API and update the staging checks.

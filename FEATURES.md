@@ -90,22 +90,19 @@ previous shares and create the schema from scratch.
 
 [Full handoff](handoffs/sqlite-wal.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md) · [Ops](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md)
 
+## Sender recovery
+
+Use a transfer UUID and a short-lived six-digit code to recover read-only sender status. Secure Copy requires the key again. See [sender recovery](handoffs/sender-recovery.md).
+
 ## Transfer receipts
 
-Offer per-file receipts as an opt-in on supported transfers. Tell the recipient what the sender
-can see. Show **Available**, **Download started**, **Save confirmed** or **No confirmation** according
-to the evidence in [the policy contract](HTTP.md#receipts-and-burn). A browser handing bytes to its
-download manager cannot confirm disk persistence. A confirmation is a client report. It does not
-identify who received a file or prove that anyone opened it.
+An opted-in sender sees **Transferred** after a client verifies and closes a saved file. Count each file UUID once. Inform recipients beforehand. Starting a browser download gives no evidence of a completed save or human viewing. See [receipts and burn](HTTP.md#receipts-and-burn).
 
 [Full handoff](handoffs/transfer-receipts.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/transfer-receipts.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/transfer-receipts.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/transfer-receipts.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/transfer-receipts.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/transfer-receipts.md)
 
 ## Burn after download
 
-Explain before sending that each original becomes unavailable on the server after the first
-confirmed save. Display availability, a temporary busy state while another client has a claim,
-and a clear terminal state. Browsing the gallery, viewing thumbnails, failing decryption, cancelling
-or losing a network connection never confirms a save. A partial batch consumes only confirmed items.
+Let senders enable burn individually or with **Burn all**. Require an exclusive claim for each protected original. Display **Burning** until confirmation. Remove consumed rows from both lists and keep aggregate counts. Failed or cancelled saves leave the file available.
 
 [Full handoff](handoffs/burn-after-download.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/burn-after-download.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/burn-after-download.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/burn-after-download.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/burn-after-download.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/burn-after-download.md)
 
