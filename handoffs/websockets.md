@@ -8,7 +8,7 @@ The three active scopes are receive, transfer and receipt. Use the linked protoc
 
 ## Behaviour
 
-Use one authenticated foreground connection for change notifications across the ecosystem. Keep reads, commands and file bytes on HTTPS. Recover through versioned snapshots. No continuous polling.
+Use one authenticated foreground connection for change notifications across the ecosystem. Keep reads, commands and file bytes on HTTPS. Refresh through the current HTTP endpoints after subscribing. Healthy sockets require no polling.
 
 ## Implementation by repository
 

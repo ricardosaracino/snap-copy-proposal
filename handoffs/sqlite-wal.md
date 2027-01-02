@@ -10,7 +10,7 @@ UUID identifies a share. A file UUID identifies one published file.
 and start empty. Ordinary service restarts preserve unexpired shares.
 
 The [eight-phase roadmap](../ROADMAP.md#sqlite-wal) covers the API, Ops and the
-[client transition](../HTTP.md#client-transition). The current service still uses v2.
+[client transition](../HTTP.md#client-transition). API v2 currently installs schema 4.
 See the [API schema](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/sqlite-wal.md#database-schema)
 for the column definitions, constraints and indexes.
 
@@ -19,7 +19,9 @@ for the column definitions, constraints and indexes.
 | Data                                                | Location                                         | Behaviour                                                                                             |
 | --------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | Installation identity                               | Singleton row and matching private identity file | Verify at startup. Generate a fresh pair on deployment.                                               |
-| Transfer access                                     | `transfers` row unique by mode and UUID          | Store the token digest, deadlines and optional Reverse Copy marker.                                   |
+| Transfer access                                     | `transfers` row unique by mode and UUID          | Store access digests, deadlines and either delivery grants (digests) or a Reverse Copy marker.                                   |
+| Download claims | `delivery_claims` | Each claim records its digest, file UUID and stream stage. |
+| Confirmations | `receipts` | Keep one confirmed file UUID, timestamp, burn result and claim digest per file. |
 | Secure manifest                                     | Nullable `transfers.manifest_json`               | The client creates and unlocks the manifest. The API validates and returns the complete object.       |
 | File metadata                                       | `files` rows linked to the transfer              | Keep the file UUID, exact stored name, original and preview sizes, publication time and fixed expiry. |
 | Original, preview and staging bytes                 | Separate Standard and Secure roots               | Use private storage outside the public site.                                                          |
@@ -62,7 +64,7 @@ uses the reserved space once. An identical retry succeeds without another charge
 different valid manifest cannot replace it. File replacement and individual file expiry leave
 the manifest intact. It is removed with the transfer. Follow the
 [API manifest handoff](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md) for validation, retries,
-failure handling and the client compatibility checks.
+failure handling and the coordinated client checks.
 
 ## Two independent deadlines
 

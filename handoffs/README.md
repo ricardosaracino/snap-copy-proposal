@@ -4,7 +4,7 @@
 
 Status describes the linked scope on `main`. Confirm deployment or store availability separately.
 
-The suite guide and SQLite decision describe existing work. Reverse Copy and receive notifications work in the current clients described in the [suite guide](project-suite.md). Approval, broader subscriptions and versioned snapshots remain proposed. Confirm each client in its own repository.
+The suite guide and SQLite decision describe existing work. Reverse Copy and receive notifications work in the current clients described in the [suite guide](project-suite.md). The API also supports public gallery and private sender updates. Per-device approval and versioned snapshots remain proposals. Confirm each client in its own repository.
 
 [Project suite handoff](project-suite.md) · [Proposal](../README.md) · [Delivery order](../ROADMAP.md) · [Acceptance matrix](../TESTING.md)
 

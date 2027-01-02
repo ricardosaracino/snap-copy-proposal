@@ -4,7 +4,7 @@
 
 **Proposed owners** — API, Web, Android and Windows
 
-Requires versioned snapshots and transfer events.
+Current galleries refresh the HTTP listing on transfer changes. Live pairing remains a proposal.
 
 Related work — [Shared WebSockets](websockets.md)
 

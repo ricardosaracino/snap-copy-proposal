@@ -12,7 +12,7 @@ After an explicit Paste, show the exact text, URL or screenshot and its size. Pr
 and Unicode. Treat HTML as plain text or reject it. Do not open links, execute content or fetch a
 URL automatically. Use a unique, neutral UTF-8 `.txt` filename or `.png` for screenshots. A file
 extension alone never authorizes rendering. Validate type and bounded length before offering a
-plain-text preview and **Copy**. Older clients can still save the original file.
+plain-text preview and **Copy**.
 
 When clipboard access is denied, allow manual paste or a file picker. Keep key entry separate.
 Do not listen to clipboard changes, sync in the background or insert content into another app.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Apply the menu-only Angular deferral rule and align the current contract checks with the rest of the suite.
+
 ### Added
 
 - Document [sender recovery](handoffs/sender-recovery.md), per-file receipts and burn after a confirmed save.

@@ -11,7 +11,7 @@ Implement one contract across the suite. Keep proposed routes out of active clie
 | Route                            | Current meaning                                                                                     |
 | -------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `GET /environment`               | Public upload limits and retention settings                                                         |
-| `PUT /transfer/:uuid`            | Client selects a fresh UUID. An empty request returns a sender grant once. A collision returns 409. |
+| `PUT /transfer/:uuid`            | Client selects a fresh UUID v4. An empty request returns a sender grant once. A collision returns 409. |
 | `POST /upload/:uuid`             | Authorized multipart upload. A repeated stored name replaces its previous contents.                 |
 | `GET /download/:uuid`            | Return the available files. A live transfer may have zero files.                                    |
 | `GET /download/:uuid/:fileUuid`  | Read the original with a required download claim.                                                |
@@ -91,7 +91,7 @@ request path from a filename or retry against another identifier.
 Keep the encrypted file format and transfer manifest unchanged. Check each client's
 fixtures against OpenAPI and the [staging exercise](TESTING.md#sqlite-wal-recovery).
 
-## Proposed compatibility and state
+## Proposed snapshot state
 
 Keep the public environment response unchanged. Do not negotiate older contracts.
 

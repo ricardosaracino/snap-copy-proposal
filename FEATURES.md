@@ -11,7 +11,7 @@ Read the [handoff index](handoffs/README.md) for links to every participating pr
 
 ## Shared WebSockets
 
-Use one authenticated foreground connection for change notifications across the ecosystem. Keep reads, commands and file bytes on HTTPS. Recover through versioned snapshots. No continuous polling.
+Use one authenticated foreground connection for change notifications across the ecosystem. Keep reads, commands and file bytes on HTTPS. Refresh through the current HTTP endpoints after subscribing. Healthy sockets require no polling.
 
 [Full handoff](handoffs/websockets.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/websockets.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/websockets.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/websockets.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/websockets.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/websockets.md)
 
@@ -44,7 +44,7 @@ After an explicit Paste, show the exact text, URL or screenshot and its size. Pr
 and Unicode. Treat HTML as plain text or reject it. Do not open links, execute content or fetch a
 URL automatically. Use a unique, neutral UTF-8 `.txt` filename or `.png` for screenshots. A file
 extension alone never authorizes rendering. Validate type and bounded length before offering a
-plain-text preview and **Copy**. Older clients can still save the original file.
+plain-text preview and **Copy**.
 
 [Full handoff](handoffs/snap-paste.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/snap-paste.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/snap-paste.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/snap-paste.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/snap-paste.md)
 

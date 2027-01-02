@@ -74,4 +74,4 @@ choose input. A user can send a scan through a one-time transfer without opting 
 
 ## License
 
-[MIT License](LICENSE) · Copyright © 2026 Ricardo Saracino
+[MIT License](LICENSE) · Copyright © 2026–2027 Ricardo Saracino
