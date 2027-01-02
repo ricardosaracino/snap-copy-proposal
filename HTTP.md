@@ -183,6 +183,12 @@ browser download. Android and Windows confirm after saving. A receipt identifies
 file, confirmation time and burn result. It cannot establish identity or prove that a
 recipient kept or opened the file. Previews never count.
 
+Validate a sender snapshot before applying any of it. Require one receipt at most per
+file UUID. A burned UUID cannot appear in the active file list. A retained file with a
+receipt must have burn off. Receipts may outlive the corresponding file. If the snapshot
+contradicts these rules, keep the last confirmed state and report the failed refresh.
+Check that the upload response echoes the requested burn setting before marking it complete.
+
 Burn starts off. The write grant authorizes changes by file UUID. A protected file has
 one exclusive claim. Confirming it removes server access to the original and previews
 and records a receipt. Repeating confirmation with the same claim is safe. A cancelled
