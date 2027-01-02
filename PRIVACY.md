@@ -1,6 +1,6 @@
 # Snap Copy Proposal Privacy Policy
 
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 
 This repository contains design documents. It runs no transfer service and collects no files.
 GitHub hosts public contributions. Remove personal information, credentials and live links
@@ -23,8 +23,8 @@ a key separately. A recipient can keep decrypted copies after a transfer expires
 | Paste, Share and Chrome   | Only the text, URL, image or files explicitly selected                             | No passive clipboard access, browser history, background page capture or automatic sending.             |
 | Lens and metadata removal | Local working images, corrected exports and previews                               | Remove temporary files. Explain what remains visible in the image or filename.                          |
 | Requests                  | Owner permissions, submissions, sizes and deadlines                                | Only the owner can see the collection. Contributors must not see each other.                            |
-| Sender recovery           | Protected code verifier, attempt count, original deadline and receipt grant digest | Never log the code. Rotate it on redemption. Require the original Secure key on the client.             |
-| Receipts and burn         | Revision, claim, minimum result and time                                           | Inform recipients before saving. No read tracking, identity claim or proof that a person opened a file. |
+| Sender recovery | Write, receipt and recovery digests for sender-created transfers | Redact private addresses. Rotate all three grants on redemption. Reverse Copy has no recovery grant. |
+| Receipts and burn | File UUID, claim digest, confirmation time and burn result | Explain browser handoff versus native saving. A receipt identifies no recipient and cannot prove viewing. |
 
 ## Retention and control
 

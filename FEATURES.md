@@ -2,8 +2,9 @@
 
 [Roadmap](ROADMAP.md) · [HTTP operations](HTTP.md) · [WebSockets](WEBSOCKETS.md) · [Test cases](TESTING.md)
 
-These are proposed behaviours. Preserve ordinary account-free file transfers and individual file
-expiry. Use the same controls, keyboard actions, focus rules and error states across input methods.
+The current contracts cover WebSockets, SQLite WAL, sender recovery, receipts and burn.
+The [roadmap](ROADMAP.md) separates upcoming features from today's Reverse Copy flow.
+Preserve ordinary account-free transfers and individual file expiry. Use the same controls, keyboard actions, focus rules and error states across input methods.
 Every new action that sends content must give the user a chance to review the destination and content.
 
 Read the [handoff index](handoffs/README.md) for links to every participating project.
@@ -15,6 +16,9 @@ Use one authenticated foreground connection for change notifications across the 
 [Full handoff](handoffs/websockets.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/websockets.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/websockets.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/websockets.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/websockets.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/websockets.md)
 
 ## Reverse Copy
+
+Today the private QR carries the write grant. Anyone with that QR can add and remove files
+during the upload window. The following invitation and approval steps are proposed.
 
 **Receive** opens a waiting view on a PC. The API reserves an invitation for a limited time.
 The PC keeps its private receiver grant. The QR opens the mobile upload page. The phone claims
@@ -92,19 +96,36 @@ previous shares and create the schema from scratch.
 
 ## Sender recovery
 
-Use a transfer UUID and a short-lived six-digit code to recover read-only sender status. Secure Copy requires the key again. See [sender recovery](handoffs/sender-recovery.md).
+A sender-created transfer returns three different grants. Web keeps the recovery token in
+the private sender URL fragment. Redeeming it rotates the write, receipt and recovery
+tokens together. The old address stops working. This does not extend the deadline.
+A Secure Copy sender must enter the original key again. Local queues cannot be recovered.
+
+Windows checks and discards the recovery token. Reverse Copy uses a temporary invitation
+and has no recovery grant. Never put sender credentials in a download URL or QR code.
 
 ## Transfer receipts
 
-An opted-in sender sees **Transferred** after a client verifies and closes a saved file. Count each file UUID once. Inform recipients beforehand. Starting a browser download gives no evidence of a completed save or human viewing. See [receipts and burn](HTTP.md#receipts-and-burn).
+All original downloads require a claim. A sender uses the receipt bearer for private
+status and a short-lived ticket for the `receipt` scope. Its changes include additions,
+deletions and burn edits. A sender needs no second listing subscription. Reconcile over
+HTTPS after each subscription or reconnection.
 
-[Full handoff](handoffs/transfer-receipts.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/transfer-receipts.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/transfer-receipts.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/transfer-receipts.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/transfer-receipts.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/transfer-receipts.md)
+Web confirms after receiving and, if necessary, decrypting the file and requesting a
+browser download. Android and Windows confirm after saving. A receipt identifies the
+file, confirmation time and burn result. It cannot establish identity or prove that a
+recipient kept or opened the file. Previews never count.
 
 ## Burn after download
 
-Let senders enable burn individually or with **Burn all**. Require an exclusive claim for each protected original. Display **Burning** until confirmation. Remove consumed rows from both lists and keep aggregate counts. Failed or cancelled saves leave the file available.
+Burn starts off. The write grant authorizes changes by file UUID. A protected file has
+one exclusive claim. Confirming it removes server access to the original and previews
+and records a receipt. Repeating confirmation with the same claim is safe. A cancelled
+or failed operation before confirmation must release its claim.
 
-[Full handoff](handoffs/burn-after-download.md) · [API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/burn-after-download.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/burn-after-download.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/burn-after-download.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/burn-after-download.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/burn-after-download.md)
+Warn recipients before downloading. Web confirms at browser handoff, so cancelling the
+browser save afterwards can still consume a file. Android and Windows confirm after
+saving. Burn never removes an existing local copy.
 
 ## Snap Copy Live
 

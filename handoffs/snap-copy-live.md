@@ -22,7 +22,7 @@ Ending a session cannot revoke a download link someone has already copied.
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/snap-copy-live.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/snap-copy-live.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/snap-copy-live.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/snap-copy-live.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/snap-copy-live.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/snap-copy-live.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/snap-copy-live.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/snap-copy-live.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/snap-copy-live.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/snap-copy-live.md)
 
 ## Acceptance
 

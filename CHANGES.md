@@ -13,5 +13,6 @@
 
 ### Technical Changes
 
+- Align the suite guide, HTTP examples and event protocol with schema 4, rotating sender access, required download claims and both directions of Reverse Copy.
 - Clarify Git permissions and track each handoff in the [status index](handoffs/README.md).
 - Align README navigation and privacy formatting. Add [agent instructions](AGENTS.md#start-here) for contract review and cross-project handoffs.

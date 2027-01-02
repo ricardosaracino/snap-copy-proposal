@@ -2,7 +2,7 @@
 
 This planning repository distinguishes the current transfer flow from proposed extensions.
 
-**[Project suite handoff](handoffs/project-suite.md)** (30 December 2026) · [Roadmap](ROADMAP.md) · [SQLite WAL](handoffs/sqlite-wal.md) · [Feature decisions](FEATURES.md) · [HTTP](HTTP.md) · [WebSockets](WEBSOCKETS.md) · [Testing](TESTING.md) · [Operations](OPERATIONS.md)
+**[Project suite handoff](handoffs/project-suite.md)** (2 January 2027) · [Roadmap](ROADMAP.md) · [SQLite WAL](handoffs/sqlite-wal.md) · [Feature decisions](FEATURES.md) · [HTTP](HTTP.md) · [WebSockets](WEBSOCKETS.md) · [Testing](TESTING.md) · [Operations](OPERATIONS.md)
 
 [Privacy policy](PRIVACY.md) · [MIT license](LICENSE) · [Agent guide](AGENTS.md) · [Changelog](CHANGES.md)
 
@@ -10,6 +10,14 @@ Start with a familiar problem. You are filling out a form on a PC and need a pho
 Choose **Receive**, scan the QR code, select the photo and review it on the PC. Later, that same
 connection can carry a scanned document or a pasted address. A shared event channel keeps the
 gallery up to date across clients.
+
+## Current implementation
+
+The API, Web, Windows and Android use UUIDs and claims on every original download.
+The [delivery contract](HTTP.md#receipts-and-burn) describes private receipts and burn.
+Web restores sender-created transfers with rotating credentials. Reverse Copy ends
+private access with the invitation. Chrome remains a design. Check the
+[suite handoff](handoffs/project-suite.md) before deploying any client.
 
 ## Start here
 

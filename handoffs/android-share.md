@@ -17,7 +17,7 @@ returns to the originating task without creating a transfer.
 
 ## Implementation by repository
 
-[Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/android-share.md)
+[Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/android-share.md)
 
 ## Acceptance
 

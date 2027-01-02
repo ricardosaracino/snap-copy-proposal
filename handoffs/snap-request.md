@@ -22,7 +22,7 @@ multi-contributor design can keep contributors isolated. Never silently change m
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/snap-request.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/snap-request.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/snap-request.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/snap-request.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/snap-request.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/snap-request.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/snap-request.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/snap-request.md)
 
 ## Acceptance
 

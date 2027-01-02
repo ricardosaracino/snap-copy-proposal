@@ -4,7 +4,7 @@
 
 Current routes are relative to `/api/v2`. The API team owns final request schemas
 in [OpenAPI](https://github.com/ricardosaracino/snap-copy-api/blob/main/openapi.yaml). The operations under **Proposed** are design targets.
-Clients must negotiate support before exposing them.
+Implement one contract across the suite. Keep proposed routes out of active clients.
 
 ## Existing v2 behaviour
 
@@ -14,7 +14,7 @@ Clients must negotiate support before exposing them.
 | `PUT /transfer/:uuid`            | Client selects a fresh UUID. An empty request returns a sender grant once. A collision returns 409. |
 | `POST /upload/:uuid`             | Authorized multipart upload. A repeated stored name replaces its previous contents.                 |
 | `GET /download/:uuid`            | Return the available files. A live transfer may have zero files.                                    |
-| `GET /download/:uuid/:fileUuid`  | Read the published file under its transfer and mode.                                                |
+| `GET /download/:uuid/:fileUuid`  | Read the original with a required download claim.                                                |
 | `HEAD /transfer/:uuid`           | Check the deadline without renewing it. A 404 alone cannot establish why a resource is missing.     |
 | `DELETE /upload/:uuid/:fileUuid` | Authorized removal of an original and its previews                                                  |
 
@@ -27,7 +27,16 @@ engine versions or schema settings through the API.
 The client supplies a complete JSON object to `PUT /secure/manifest/:uuid`. Keep `201` on first
 publication, `204` on an identical retry and `409` on a conflicting valid retry. A file can arrive
 first. `GET /secure/manifest/:uuid` returns `404` until publication and `200` with the object
-while available. See the [manifest contract](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md#preserve-the-http-contract).
+while available. See the [manifest contract](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/secure-manifest.md#http-contract).
+
+### Current Reverse Copy
+
+`POST /receive` accepts `{mode}` and returns the UUID, write token, server time and
+intake deadline. Use the write bearer on `GET /receive/:uuid?mode=standard` or
+`mode=secure` to read readiness and obtain the separate receipt token. DELETE on
+the same URL closes intake and private status. Published files retain their own
+deadlines and outstanding downloads can still confirm. The approval steps below
+are a proposal. See [event scopes](WEBSOCKETS.md#ownership).
 
 ## File UUIDs
 
@@ -52,6 +61,7 @@ a Standard document without previews returns the following object.
 {
   "uuid": "550e8400-e29b-41d4-a716-446655440000",
   "filename": "report.pdf",
+  "burn": false,
   "size": 1048576,
   "expiresAt": "2026-12-29T15:00:00.000Z",
   "thumbnailUrl": null,
@@ -83,10 +93,7 @@ fixtures against OpenAPI and the [staging exercise](TESTING.md#sqlite-wal-recove
 
 ## Proposed compatibility and state
 
-For proposed features, keep the current public environment response unchanged. Publish a
-separate `GET /capabilities` if needed. Absent flags disable new actions. Use independent
-flags for `eventsV1`, `receiveV1`, `pairV1`, `requestsV1`, `receiptsV1` and `burnV1`.
-Enforce policy on the server.
+Keep the public environment response unchanged. Do not negotiate older contracts.
 
 For new clients define an authorized `GET /snapshots/:kind/:id` with `mode` explicit for transfers.
 Return a revision, lifecycle state, server time, deadline and only the fields allowed to that viewer.
@@ -152,45 +159,48 @@ destination and limits before sending.
 
 ## Receipts and burn
 
-Proposed for Web and API first. Apply the same routes under the Standard base and `/secure`.
-The file UUID identifies the immutable upload. A replacement has a new UUID. Never match by name.
+Use the following routes under both the Standard and Secure prefixes.
+Listings have a single `files` array. Each entry includes `burn`. Private status carries
+receipts. Keep claims, grants and all private responses out of logs and caches.
 
-1. Request delivery support with `X-Snap-Copy-Delivery: 1` on the existing empty `PUT /transfer/:uuid`.
-   Return the write token plus `receiptToken`, `recoveryCode` and `recoveryExpiresAt`. Unmodified
-   callers keep the existing response. Only offer controls when the server grants support.
-2. Use `X-Snap-Copy-Burn: 1` on upload to protect a file before publication. Default off.
-   `PUT /transfer/:uuid/burn` with the writer bearer and `{fileUuids, enabled}` changes selected
-   files together. Reject stale or claimed items. Never downgrade a protected retry.
-3. Listings flag receipt support and protected files. Explain what will be reported.
-   `POST /transfer/:uuid/claim/:fileUuid` returns a short-lived opaque `claimToken` scoped to
-   the exact original. Enforce one live claim for a protected item. Resolve contention with 409.
-   Require the token in `X-Snap-Copy-Claim` on `GET /download/:uuid/:fileUuid` for protected reads.
-   Deny partial reads, competing downloads and alternate original routes. A preview never counts.
-4. After a complete response, successful local verification and destination close, send
-   `POST /transfer/:uuid/claim/:fileUuid/confirm` with the same claim header. Replay a lost reply
-   with the same token. Release an unsuccessful save with `DELETE /transfer/:uuid/claim/:fileUuid`
-   or let it expire. Dispatch to a download manager cannot confirm a save. Refuse unsupported
-   protected downloads before claiming. Ordinary downloads remain compatible.
-5. Record a receipt once. For burn, make the original and both previews inaccessible atomically
-   with the receipt. Retry physical cleanup after failures and restarts. Notify subscribers after
-   commit. Retain the minimum result until transfer expiry even if the last row disappears.
-   Reports establish neither identity nor human viewing. A recipient can keep a saved copy.
+| Request | Authorization and outcome |
+| --- | --- |
+| `PUT /transfer/:uuid` | Empty body. A 201 returns `expiresAt`, `writeToken`, `receiptToken` and `recoveryToken`. |
+| `POST /upload/:uuid` | Write bearer. Send `X-Snap-Copy-Burn: 1` to enable burn on publication. |
+| `PUT /transfer/:uuid/burn` | Write bearer and `{fileUuids, enabled}`. A 204 applies the batch. A conflict rejects it together. |
+| `GET /transfer/:uuid/status` | Receipt bearer. Returns files, receipts, deadline and the Secure manifest when present. |
+| `GET /download/:uuid/:fileUuid` | No range or incoming claim. Read the fresh `X-Snap-Copy-Claim` header and optional `X-Snap-Copy-Burn: 1`. |
+| `POST /transfer/:uuid/claim/:fileUuid/confirm` | Present the claim header after successful delivery. Retry uncertainty with the same claim. The result contains `burned`. |
+| `DELETE /transfer/:uuid/claim/:fileUuid` | Release the claim after an unsuccessful save. Disconnecting a partial stream releases it on the server. |
+
+All original downloads require a claim. A sender uses the receipt bearer for private
+status and a short-lived ticket for the `receipt` scope. Its changes include additions,
+deletions and burn edits. A sender needs no second listing subscription. Reconcile over
+HTTPS after each subscription or reconnection.
+
+Web confirms after receiving and, if necessary, decrypting the file and requesting a
+browser download. Android and Windows confirm after saving. A receipt identifies the
+file, confirmation time and burn result. It cannot establish identity or prove that a
+recipient kept or opened the file. Previews never count.
+
+Burn starts off. The write grant authorizes changes by file UUID. A protected file has
+one exclusive claim. Confirming it removes server access to the original and previews
+and records a receipt. Repeating confirmation with the same claim is safe. A cancelled
+or failed operation before confirmation must release its claim.
+
+Warn recipients before downloading. Web confirms at browser handoff, so cancelling the
+browser save afterwards can still consume a file. Android and Windows confirm after
+saving. Burn never removes an existing local copy.
 
 ### Sender recovery
 
-`GET /transfer/:uuid/status` accepts the independent receipt bearer. Return a read-only snapshot of
-published files, Secure manifest where needed, and minimal receipts (file UUID, time and burn result).
-Keep names, previews and recipient details out of consumed records. Never extend retention.
-Use a private status response with `Cache-Control: no-store`. Never use a download listing for recovery.
+`POST /transfer/:uuid/recover` accepts `{recoveryToken}` and returns three fresh grants.
+Concurrent redemption has one winner. Stale or invalid tokens return 401.
 
-`POST /transfer/:uuid/recover` accepts `{code}` as six decimal digits including leading zeros.
-Issue random codes, keep a protected verifier, expire after at most ten minutes or transfer expiry
-and disable only recovery after five failed guesses. Rate limit requests. Use the same rejection
-for missing, invalid, expired or exhausted codes. Serialize redemption, rotate the code and
-receipt token, invalidate old access and preserve the original deadline. Return no write grant.
-Require the original key locally for Secure metadata. A key retry keeps the new grant in memory.
+A sender-created transfer returns three different grants. Web keeps the recovery token in
+the private sender URL fragment. Redeeming it rotates the write, receipt and recovery
+tokens together. The old address stops working. This does not extend the deadline.
+A Secure Copy sender must enter the original key again. Local queues cannot be recovered.
 
-Keep credentials out of links, QR codes, logs, event payloads and persistent client storage. A
-reload can only recover server state using the UUID and code. A rollback must stop new protected
-transfers before removing support. Never serve existing protected originals through a legacy path.
-Follow the clean API deployment policy. Ordinary restarts preserve enforcement and receipts.
+Windows checks and discards the recovery token. Reverse Copy uses a temporary invitation
+and has no recovery grant. Never put sender credentials in a download URL or QR code.

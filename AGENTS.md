@@ -12,6 +12,18 @@ Run `git status --short` and review the relevant diff before editing. Preserve u
 | Contracts         | Compare [HTTP](HTTP.md), [WebSockets](WEBSOCKETS.md), [operations](OPERATIONS.md) and [privacy](PRIVACY.md). Keep the current behaviour and proposed changes clearly labelled.                        |
 | Verification      | Map each decision to a [test case](TESTING.md) and an owning project. Check links, example payloads and any deployment implications.                                                                  |
 
+## Current contract and clean deployments
+
+- No backward compatibility and no migrations. Keep one current API, event protocol, client
+  format and complete database schema. Remove superseded code, adapters and examples.
+  Update tests and affected documentation in the same change. Never negotiate a legacy format.
+- Coordinate breaking changes across the suite. Every API deployment or rollback starts
+  with empty transfer storage and the target schema. Follow the
+  [Ops reset procedure](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md).
+  Ordinary restarts reuse the current store. Never reset on startup or erase users’ saved copies.
+- Avoid Angular `@defer` and RxJS `defer()`. Keep cancellation, cleanup and retry behavior
+  covered by tests.
+
 ## Git permissions
 
 - Leave edits unstaged for review by default. A request to commit authorizes staging and committing the requested work. A request to push also authorizes the necessary commit and a normal push to the requested branch, including `main` when specified.

@@ -2,9 +2,9 @@
 
 [All handoffs](README.md) · [Roadmap](../ROADMAP.md) · [WebSocket protocol](../WEBSOCKETS.md) · [Operations](../OPERATIONS.md)
 
-**Proposed owners** — API, Web, Android, Windows and Chrome
+**Owners** — API, Web, Android and Windows. Chrome remains planned.
 
-Implement the shared transport before enabling any live views.
+The three active scopes are receive, transfer and receipt. Use the linked protocol for ticket lifetimes and refresh behavior.
 
 ## Behaviour
 
@@ -12,7 +12,7 @@ Use one authenticated foreground connection for change notifications across the 
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/websockets.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/websockets.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/websockets.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/websockets.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/websockets.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/websockets.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/websockets.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/websockets.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/websockets.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/websockets.md)
 
 ## Acceptance
 

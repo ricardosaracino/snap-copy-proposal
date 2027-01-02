@@ -2,15 +2,15 @@
 
 [All handoffs](README.md) · [HTTP contract](../HTTP.md) · [Event protocol](../WEBSOCKETS.md)
 
-## Goal
+## Current contract
 
-A transfer UUID identifies the session. A random six-digit code restores read-only status for up to ten minutes, capped by transfer expiry. Rotate it on use without extending its lifetime. Five bad guesses disable recovery only. Never expose the code in a URL, QR, log or persistent client storage.
+A sender-created transfer returns three different grants. Web keeps the recovery token in
+the private sender URL fragment. Redeeming it rotates the write, receipt and recovery
+tokens together. The old address stops working. This does not extend the deadline.
+A Secure Copy sender must enter the original key again. Local queues cannot be recovered.
 
-Secure Copy still requires the original key for local decryption. A code cannot restore write access, queued files, previews or keys. Keep the current writer independent of the status grant.
-
-## Next steps
-
-Start with [HTTP](../HTTP.md#sender-recovery) and the [test scenarios](../TESTING.md#scenarios). Coordinate API and Web first. Require independent native and extension checks before marking those clients supported.
+Windows checks and discards the recovery token. Reverse Copy uses a temporary invitation
+and has no recovery grant. Never put sender credentials in a download URL or QR code.
 
 ## Implementation by repository
 
@@ -18,4 +18,5 @@ Start with [HTTP](../HTTP.md#sender-recovery) and the [test scenarios](../TESTIN
 
 ## Verification
 
-Planned. The current baseline has no sender recovery flow. Run [RCV](../TESTING.md#scenarios) against both Standard and Secure Copy before rollout.
+Check the current source and run both sharing modes before release.
+Run [RCV](../TESTING.md#scenarios) with disposable data.

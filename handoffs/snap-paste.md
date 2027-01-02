@@ -20,7 +20,7 @@ Copying text does not count as a confirmed file save.
 
 ## Implementation by repository
 
-[Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/snap-paste.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/snap-paste.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/snap-paste.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/snap-paste.md)
+[Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/snap-paste.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/snap-paste.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/snap-paste.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/snap-paste.md)
 
 ## Acceptance
 

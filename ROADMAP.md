@@ -19,7 +19,7 @@ and keep the first file's saved state wherever the client can verify it.
 
 | Order | Owner              | Work item                                                                                                                  | Exit condition                                                                                                     |
 | ----- | ------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1     | API and Web        | Agree on [HTTP](HTTP.md) and [event](WEBSOCKETS.md) fixtures. Define capability flags, file revisions and terminal states. | Fixtures cover Standard, Secure, duplicate claims, missing events and empty listings.                              |
+| 1     | API and Web        | Agree on [HTTP](HTTP.md) and [event](WEBSOCKETS.md) fixtures. Check the current scopes and distinguish proposed revisions from file UUIDs. | Fixtures cover Standard, Secure, duplicate claims, missing events and empty listings.                              |
 | 2     | API                | Add expiring invitations, atomic claim, ticket exchange and events after successful writes.                                | Only one phone can claim. The PC has read capability. No token enters the QR except the one-use invitation secret. |
 | 3     | Operations and Web | Stage the upgrade route, explicit source policy and socket lifecycle.                                                      | A real upgrade through the proxy returns 101. Blocked upgrades fall back to manual refresh.                        |
 | 4     | Web                | Reuse Upload and Download, present the waiting QR, reconcile incoming items and show retry states.                         | The two-browser exercise passes without periodic list requests. Existing QR shares still work.                     |
@@ -54,19 +54,13 @@ is carried forward. A normal restart reuses the verified store.
 
 ## After the browser flow
 
-1. **Native receiving and sending.** Windows accepts incoming originals with a reviewed destination.
-   Android first opens validated invitations in a browser, then gains its own upload queue and Share
-   target. Release native Secure support per direction after cross-client fixture tests.
-2. **Snap Lens.** Build on Android sending. Verify local editing, PDF creation, cancellation and cleanup.
-   Windows and Web receive the resulting ordinary file.
-3. **Transfer receipts.**
-   Coordinate [sender recovery](handoffs/sender-recovery.md), receipts and burn as one Web and API milestone. Verify read-only recovery, key retry and a lost acknowledgement together.
-   Add per-file confirmation on clients that can
-   verify a save. Bind each receipt to a file revision. Check that a browser that can only start a
-   download never reports a confirmed save.
-4. **Burn after download.** Require verified receipts and exclusive claims.
-   Block access to consumed files immediately and retry failed cleanup. Explain how to use a supported
-   client when the current one cannot confirm a save.
+1. **Native receiving and sending.** Verify Windows receive and Android QR uploads with
+   Web in both modes. Test backgrounding, cancellation and destination failures.
+2. **Snap Lens.** Build on Android sending. Verify editing and cleanup separately.
+3. **Transfer receipts.** Check [recovery](handoffs/sender-recovery.md), single-use tickets,
+   private snapshots and idempotent confirmation. Web confirms browser handoff.
+4. **Burn after download.** Test one exclusive claim, interrupted streams, native save
+   failures and cleanup after restart. Test cancelling a browser save after handoff.
 5. **Snap Copy Live.** Reuse invitation validation and event transport for temporary, approved,
    two-way sessions. Test reconnect, a rejected third member and unlink while a file is in flight.
 6. **Snap Request.** Build a separate collection permission model after storage and abuse limits are

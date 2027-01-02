@@ -22,9 +22,9 @@ before enabling live updates.
 
 ## Before enabling clients
 
-1. Add server capability flags with new session creation disabled. Preserve all v2 reads and uploads.
+1. Coordinate all clients on the current API and schema 4. Keep traffic closed during cutover.
    Start with a single API process. Verify expiry cleanup and restart recovery against temporary data.
-2. Review an exact Nginx location for `/api/v2/events` that forwards to upstream `/events`. Preserve
+2. Verify the Nginx upgrade map for `/api/v2/events` that forwards to upstream `/events`. Preserve
    the existing prefix rewrite for HTTP, including multipart limits, cancellation and response headers.
    Forward HTTP/1.1 Upgrade and Connection explicitly, pass Origin unchanged, set the trusted proxy
    headers and disable cache and buffering. Allow only the intended upgrade route and methods.
@@ -61,11 +61,8 @@ the previous supported build's schema. Old shares cannot be restored. Follow the
 [storage rollback criteria](https://github.com/ricardosaracino/snap-copy-ops/blob/main/handoffs/sqlite-wal.md#5-rollback-criteria).
 
 For a feature or proxy rollback that leaves the API build in place, keep the existing database.
-Disable new invitations, pairs, requests and policy creation. Let active HTTP work drain. Keep
-authorization, revocation and burn enforcement online for existing resources. Disable event discovery
-and close sockets with a reconnect hint only if recovery is expected. Clients show manual refresh.
-Revert the gateway and proxy changes after connections drain. Never downgrade to a reader that
-ignores a protected file. Retain a compatible reader or deny affected reads until cleanup completes.
+Drain requests and sockets during maintenance. Keep authorization, revocation and burn
+enforcement active until shutdown. Reopen only with matching clients and server.
 
 Verify the expected QR lifetime, private collection isolation, consumed files, retention jobs and both sharing
 modes after rollback. Record the staged result in the Ops change review before a production rollout.

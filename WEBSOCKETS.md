@@ -1,107 +1,68 @@
 # Shared WebSocket implementation
 
-[Roadmap](ROADMAP.md) · [HTTP authority](HTTP.md) · [Operations](OPERATIONS.md) · [Client handoffs](handoffs/websockets.md)
+[Roadmap](ROADMAP.md) · [HTTP contract](HTTP.md) · [Operations](OPERATIONS.md) · [Client handoffs](handoffs/websockets.md)
 
-**Decision.** Use one native WebSocket per active client window or foreground app. Multiplex the
-scopes needed by that screen. Use HTTPS for mutations, files, thumbnails, manifests, snapshots and
-confirmation. WebSocket messages tell clients what to refresh. A message alone cannot authorize
-a download, trigger deletion, paste content or change a sharing policy.
+The server signals when a client should fetch a fresh snapshot. HTTPS carries file bytes,
+manifests, policy edits and confirmations. A frame alone cannot record a receipt, delete a
+file or establish that someone saved it.
 
 ## Ownership
 
-| Consumer          | Scope      | When to subscribe                          | Refresh target                                             |
-| ----------------- | ---------- | ------------------------------------------ | ---------------------------------------------------------- |
-| Reverse Copy      | `receive`  | Waiting QR, pending phone or active intake | Invitation state and approved read reference               |
-| Live gallery      | `transfer` | Open authorized gallery                    | Listing with file revisions, expiry and manifest readiness |
-| Snap Copy Live    | `pair`     | Joining or paired                          | Member state and unread offers                             |
-| Snap Request      | `request`  | Owner view only                            | Owner's submissions and remaining capacity                 |
-| Receipts and burn | `receipt`  | Sender with a private receipt grant        | Per-revision status without recipient identity             |
+| Scope | HTTPS ticket authorization | Notification and snapshot |
+| --- | --- | --- |
+| `receive` | Invitation write bearer | `receive.changed` refreshes `GET /receive/:uuid?mode=standard` or `mode=secure` and the gallery when readable. |
+| `transfer` | Public read by transfer UUID and mode | `transfer.changed` refreshes `GET /download/:uuid`. |
+| `receipt` | Receipt bearer | `receipt.changed` refreshes `GET /transfer/:uuid/status`, including files, deletions, burn edits and receipts. |
 
-Paste, Share, Lens, metadata cleaning and one-off Chrome sends do not open their own sockets.
+The last two HTTP reads use the `/secure` prefix in Secure Copy. Ticket issuance and the
+upgrade use the same path for both modes. Web and Android share one connection across
+active subscriptions. Windows uses one active scope per watcher. Senders need just the
+private subscription. Pairing and private requests remain proposals.
 
 ## Protocol v1
 
-Public endpoint `wss://snapcopy.cc/api/v2/events` maps to `/events` on NestJS. Use a standards-based
-`ws` transport with a Nest gateway and an explicit JSON adapter. Test the wire format against
-browser WebSocket, Android OkHttp and Windows MessageWebSocket. Avoid a client-specific framing
-protocol. Advertise support through `eventsV1`. Require TLS outside local development.
-
-1. Validate the HTTPS caller's read access at `POST /event-tickets`. The body identifies kind, mode,
-   ID and requested role. Use the ordinary read capability only for ordinary shared transfers.
-   All other scopes require the matching grant. Issue a single-use opaque ticket, suggested TTL
-   30 seconds. Bind it to one scope and role. Store a digest. Leave transfer deadlines untouched.
-2. Validate the upgrade path and exact browser Origin against the deployment allowlist. Reject
-   unexpected browser origins. Native clients without Origin still require a valid ticket. Limit
-   unauthenticated sockets and close idle handshakes after five seconds. Never put a ticket, transfer
-   ID, key or authorization header value in the socket URL or subprotocol.
-3. Send a subscribe frame per scope. Consume the ticket atomically. Register the listener before
-   replying with the current epoch and revision. Bind the connection-local subscription ID to that
-   authorization. Reject duplicates and forbid a user-supplied room name as proof of access.
-4. After the acknowledgement, fetch the authorized HTTP snapshot. Buffer only the highest pending
-   revision during the read. Apply a snapshot only for the current scope, mode and epoch. Ignore
-   out-of-order responses. Refetch once if a newer revision arrived during the read.
-5. Authorize each scope until it is revoked or expires. Stop delivery and release listeners on
-   unsubscribe, close, permission loss or expiry. A socket, ticket or heartbeat never renews access.
+1. POST `/api/v2/event-tickets` with exactly `kind`, `mode` and `id`. Use the bearer above
+   only on the HTTPS request. A 201 response contains `ticket` and `expiresAt`. The ticket
+   is single-use and valid for up to 30 seconds, capped by scope expiry.
+2. Open `wss://snapcopy.cc/api/v2/events` without a query string or subprotocol. Subscribe
+   within five seconds. Use a unique subscription ID of 1–64 ASCII letters, digits,
+   underscores or hyphens. Send text frames no larger than 4,096 bytes.
+3. After `subscribed`, read the current snapshot. Reconcile by file UUID. Ignore duplicate
+   or older changes and late messages for retired subscriptions. A fresh acknowledgement
+   establishes its own epoch and revision. Never compare revisions across connections.
+4. A `scope.ended` frame can share the latest revision. Stop that subscription and recheck
+   the corresponding HTTP state. Older end frames cannot override newer changes.
+   Send `unsubscribe` when leaving early. Close the connection after its last subscription.
 
 ### Example exchange
 
-One JSON object per text frame, in order. The ticket below is a placeholder. The client sends
-the first and last frames. The server sends the others.
+The first and last messages come from the client. The ticket below is a placeholder.
 
 ```json
-{ "v": 1, "type": "subscribe", "sub": "gallery", "ticket": "EXAMPLE_ONLY" }
+[
+  { "v": 1, "type": "subscribe", "sub": "gallery", "ticket": "<single-use ticket>" },
+  { "v": 1, "type": "subscribed", "sub": "gallery", "epoch": "example", "rev": 0 },
+  { "v": 1, "type": "transfer.changed", "sub": "gallery", "epoch": "example", "rev": 1 },
+  { "v": 1, "type": "unsubscribe", "sub": "gallery" }
+]
 ```
-
-```json
-{ "v": 1, "type": "subscribed", "sub": "gallery", "epoch": "demo", "rev": 7 }
-```
-
-```json
-{ "v": 1, "type": "transfer.changed", "sub": "gallery", "epoch": "demo", "rev": 8 }
-```
-
-```json
-{ "v": 1, "type": "unsubscribe", "sub": "gallery" }
-```
-
-| Server frame       | Producer                                                              | Receiver behaviour                                                                                        |
-| ------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `receive.changed`  | Claim, approval, start or finish                                      | Fetch state. Change from waiting to gallery only after approval and a read reference.                     |
-| `transfer.changed` | Commit original, replace, remove, expire, publish manifest or consume | Coalesce bursts and reconcile the snapshot. Retain local file expiry timers.                              |
-| `pair.changed`     | Membership or offer commit                                            | Refresh private offers and deduplicate by offer ID.                                                       |
-| `request.changed`  | Accepted submission, removal or close                                 | Refresh owner view. Contributors receive no collection events.                                            |
-| `receipt.changed`  | Confirmation or status change                                         | Refresh the corresponding sender-only status.                                                             |
-| `scope.ended`      | Terminal loss of the scope                                            | Stop retrying, clear secrets and remove protected views. A finished intake may leave a readable transfer. |
-| `error`            | Bad frame, denied subscription, capacity or unsupported version       | Return a stable error code and optional retry delay. Never echo credentials or private data.              |
-
-Publish **after** a successful state change. Increment the revision with that change, then fan out
-outside the storage lock. Enqueue only invalidations. On dispatch failure close affected connections
-so clients resynchronize. Expiry must also work without delivery of a final event. Compare epochs
-on resubscription and discard stale messages from old connections. Never include names, file UUIDs,
-bytes, user text, paths, direct links, passphrases, preview content or tokens in server events.
 
 ## Recovery without continuous polling
 
-- On normal operation, each subscription starts with one snapshot. Idle galleries issue zero list
-  or HEAD loops. Keep the existing single deadline check. Use protocol ping and pong for liveness.
-- Collapse changes within a proposed 200 ms window. Permit one read in flight per scope and one
-  pending refresh. Ignore duplicate revisions. A gap, new epoch or reconnect forces a full snapshot.
-- On interruption, show **Reconnecting**. Try fresh tickets after jittered delays of 1, 2, 4, 8 and
-  16 seconds. Honour a longer server retry delay. Stop on revocation, expiry or rejection. After
-  five failures show **Refresh** and **Reconnect**. Never start an unbounded HTTP loop.
-- With blocked upgrades, manual refresh fetches a single authorized snapshot, including while
-  waiting for a phone. Reconnect once on foreground or network recovery. Preserve HTTP uploads
-  and downloads already in progress. Never infer completion from silence.
-- Start with a 25-second server ping and a 10-second pong deadline. Bound frame size (4 KiB),
-  subscriptions (8 per connection), pending writes and messages per client. Reject binary frames.
-  Close slow consumers and recover by snapshot. Tune limits using [capacity tests](OPERATIONS.md).
+A `DENIED` frame may mean the ticket expired during connection. Retry with backoff and
+a fresh HTTP authorization check. Stop retrying on HTTP 401, 403, 404 or 410. Never
+replay a ticket. Other errors are `BAD_FRAME`, `DUPLICATE` and `CAPACITY`. Reconnect with
+a new ticket per active scope and refresh once. Healthy subscriptions need no polling.
+Web uses visible-tab polling during outages and suspends it when the socket returns.
 
 ## Single process first
 
-Keep a bounded subscription registry in the API process. Persist authoritative resources, revisions,
-deadlines and consumed states independently of the socket. Invalidate unused tickets on restart.
-For several API instances, provide shared grant state, atomic claims, a shared revision source and
-cross-instance notification delivery before scaling out. Sticky routing alone cannot deliver a
-publisher's update to a subscriber on a different instance.
+Use one API process. Tickets, event channels and active invitations are in memory.
+The gateway allows up to eight subscriptions per connection and 32 frames per second,
+pings every 25 seconds and waits up to ten seconds for a pong. Keep the proxy timeout
+above that window. A restart ends active intake and requires fresh tickets. Published
+files retain their deadlines. Every API deployment clears transfer storage.
 
-[WebSocket security guidance](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html) · [Nginx proxying](https://nginx.org/en/docs/http/websocket.html) · [Cloudflare connection behaviour](https://developers.cloudflare.com/network/websockets/)
+Check the [gateway](https://github.com/ricardosaracino/snap-copy-api/blob/main/src/events/events.gateway.ts),
+[HTTP and socket tests](https://github.com/ricardosaracino/snap-copy-api/blob/main/src/events/events.e2e-spec.ts)
+and [proxy checks](https://github.com/ricardosaracino/snap-copy-ops#delivery-checks) together.

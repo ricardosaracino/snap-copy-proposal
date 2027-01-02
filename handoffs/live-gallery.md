@@ -18,7 +18,7 @@ and size are unchanged. Offer **Refresh** whenever the socket is unavailable.
 
 ## Implementation by repository
 
-[API](https://github.com/ricardosaracino/snap-copy-api/blob/ecosystem-handoff/handoffs/live-gallery.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/live-gallery.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/live-gallery.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/live-gallery.md)
+[API](https://github.com/ricardosaracino/snap-copy-api/blob/main/handoffs/live-gallery.md) · [Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/live-gallery.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/live-gallery.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/live-gallery.md)
 
 ## Acceptance
 

@@ -19,7 +19,7 @@ metadata removal cannot hide a revealing filename, visible address or text in th
 
 ## Implementation by repository
 
-[Web](https://github.com/ricardosaracino/snap-copy-web/blob/ecosystem-handoff/handoffs/strip-metadata.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/strip-metadata.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/ecosystem-handoff/handoffs/strip-metadata.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/strip-metadata.md)
+[Web](https://github.com/ricardosaracino/snap-copy-web/blob/main/handoffs/strip-metadata.md) · [Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/strip-metadata.md) · [Windows](https://github.com/ricardosaracino/snap-copy-windows/blob/main/handoffs/strip-metadata.md) · [Chrome](https://github.com/ricardosaracino/snap-copy-chrome/blob/main/handoffs/strip-metadata.md)
 
 ## Acceptance
 

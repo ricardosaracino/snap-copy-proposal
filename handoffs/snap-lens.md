@@ -18,7 +18,7 @@ OCR and cloud processing are outside the first release.
 
 ## Implementation by repository
 
-[Android](https://github.com/ricardosaracino/snap-copy-android/blob/ecosystem-handoff/handoffs/snap-lens.md)
+[Android](https://github.com/ricardosaracino/snap-copy-android/blob/main/handoffs/snap-lens.md)
 
 ## Acceptance
 
